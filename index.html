@@ -24,83 +24,8 @@ pre{margin:0;padding:14px 16px;overflow:auto;font:14.5px/1.55 Consolas,'IBM Plex
 .hide{display:none}.empty{color:var(--sub);padding:40px 0}
 @media(max-width:900px){nav{display:none}.cols.c2{grid-template-columns:1fr}main{padding:8px 14px 60px}}
 </style></head><body>
-<header><h1>คำสั่ง SQL · <b>Day 1</b> <span style="color:var(--sub);font-weight:400;font-size:14px">SQL Server สำหรับ Data Analyst · 122 ชุด</span></h1><div class="sp"></div><input id="q" placeholder="ค้นหา เช่น JOIN, HAVING, Contract"></header>
-<div class="wrap"><nav><a href="#s1">Module 0 · Relational Model <i>7</i></a><a href="#s2">Module 1 · SELECT และ WHERE <i>36</i></a><a href="#s3">Module 2 · Aggregate และ GROUP BY <i>24</i></a><a href="#s4">Module 3 · เชื่อมตารางด้วย JOIN <i>2</i></a><a href="#s5">Module 3 · INNER JOIN vs LEFT JOIN <i>5</i></a><a href="#s6">Module 3 · กับดักของ JOIN <i>10</i></a><a href="#s7">Module 3 · JOIN หลายตาราง และ UNION ALL <i>5</i></a><a href="#s8">Module 4 · CTE, VIEW และ Dataset ของตนเอง <i>14</i></a><a href="#s9">Module 4.5 · ออกแบบฐานข้อมูล: E-R และ Normalization <i>3</i></a><a href="#s10">Module 4.5 · Normalization <i>4</i></a><a href="#s11">ภาคผนวก · แบบฝึกหัดทำต่อหลังเรียน <i>12</i></a></nav><main><section id="s1"><h2>Module 0 · Relational Model</h2><div class="item" data-q="0.3 domain: แต่ละคอลัมน์รับค่าแบบไหน datatype.sql select column_name, data_type,
-       character_maximum_length as maxlen, is_nullable
-from information_schema.columns
-where table_schema = &#x27;dbo&#x27; and table_name = &#x27;customer&#x27;
-order by ordinal_position;"><div class="ih"><h3>0.3 Domain: แต่ละคอลัมน์รับค่าแบบไหน</h3><span class="meta">สไลด์ 8</span></div><div class="cols c1"><div class="code"><div class="bar"><span>datatype.sql</span><button data-i="1">คัดลอก</button></div><pre id="c1"><span class="k">SELECT</span> COLUMN_NAME, DATA_TYPE,
-       CHARACTER_MAXIMUM_LENGTH <span class="k">AS</span> MaxLen, IS_NULLABLE
-<span class="k">FROM</span> INFORMATION_SCHEMA.COLUMNS
-<span class="k">WHERE</span> TABLE_SCHEMA = <span class="s">'dbo'</span> <span class="k">AND</span> TABLE_NAME = <span class="s">'Customer'</span>
-<span class="k">ORDER</span> <span class="k">BY</span> ORDINAL_POSITION;</pre><textarea hidden id="r1">SELECT COLUMN_NAME, DATA_TYPE,
-       CHARACTER_MAXIMUM_LENGTH AS MaxLen, IS_NULLABLE
-FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = &#x27;dbo&#x27; AND TABLE_NAME = &#x27;Customer&#x27;
-ORDER BY ORDINAL_POSITION;</textarea></div></div></div><div class="item" data-q="0.3 null = ไม่มีค่า ไม่ใช่ 0 หรือช่องว่าง null_count.sql select count(*)                as customers,
-       count(phone)            as hasphone,
-       count(*) - count(phone) as phoneisnull,
-       count(*) - count(email) as emailisnull
-from dbo.customer;"><div class="ih"><h3>0.3 NULL = ไม่มีค่า ไม่ใช่ 0 หรือช่องว่าง</h3><span class="meta">สไลด์ 9</span></div><div class="cols c1"><div class="code"><div class="bar"><span>null_count.sql</span><button data-i="2">คัดลอก</button></div><pre id="c2"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                <span class="k">AS</span> Customers,
-       <span class="k">COUNT</span>(Phone)            <span class="k">AS</span> HasPhone,
-       <span class="k">COUNT</span>(*) - <span class="k">COUNT</span>(Phone) <span class="k">AS</span> PhoneIsNull,
-       <span class="k">COUNT</span>(*) - <span class="k">COUNT</span>(Email) <span class="k">AS</span> EmailIsNull
-<span class="k">FROM</span> dbo.Customer;</pre><textarea hidden id="r2">SELECT COUNT(*)                AS Customers,
-       COUNT(Phone)            AS HasPhone,
-       COUNT(*) - COUNT(Phone) AS PhoneIsNull,
-       COUNT(*) - COUNT(Email) AS EmailIsNull
-FROM dbo.Customer;</textarea></div></div></div><div class="item" data-q="กับดัก: เทียบ null ด้วย = ไม่ได้ null_trap.sql -- ผิด: ได้ 0 เสมอ
-select count(*) as rows
-from dbo.payment
-where paiddate = null; -- ถูก
-select count(*) as rows
-from dbo.payment
-where paiddate is null;"><div class="ih"><h3>กับดัก: เทียบ NULL ด้วย = ไม่ได้</h3><span class="meta">สไลด์ 10</span></div><div class="cols c2"><div class="code"><div class="bar"><span>null_trap.sql (1)</span><button data-i="3">คัดลอก</button></div><pre id="c3"><span class="c">-- ผิด: ได้ 0 เสมอ</span>
-<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> <span class="k">Rows</span>
-<span class="k">FROM</span> dbo.Payment
-<span class="k">WHERE</span> PaidDate = <span class="k">NULL</span>;</pre><textarea hidden id="r3">-- ผิด: ได้ 0 เสมอ
-SELECT COUNT(*) AS Rows
-FROM dbo.Payment
-WHERE PaidDate = NULL;</textarea></div><div class="code"><div class="bar"><span>null_trap.sql (2)</span><button data-i="4">คัดลอก</button></div><pre id="c4"><span class="c">-- ถูก</span>
-<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> <span class="k">Rows</span>
-<span class="k">FROM</span> dbo.Payment
-<span class="k">WHERE</span> PaidDate <span class="k">IS</span> <span class="k">NULL</span>;</pre><textarea hidden id="r4">-- ถูก
-SELECT COUNT(*) AS Rows
-FROM dbo.Payment
-WHERE PaidDate IS NULL;</textarea></div></div></div><div class="item" data-q="0.4 ตรวจว่าคอลัมน์ไหนเป็น key ได้ key_check.sql select count(*)                     as totalrows,
-       count(distinct customercode) as customercode,
-       count(distinct fullname)     as fullname,
-       count(distinct phone)        as phone,
-       count(distinct email)        as email
-from dbo.customer;"><div class="ih"><h3>0.4 ตรวจว่าคอลัมน์ไหนเป็น Key ได้</h3><span class="meta">สไลด์ 12</span></div><div class="cols c1"><div class="code"><div class="bar"><span>key_check.sql</span><button data-i="5">คัดลอก</button></div><pre id="c5"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                     <span class="k">AS</span> TotalRows,
-       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> CustomerCode) <span class="k">AS</span> CustomerCode,
-       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> FullName)     <span class="k">AS</span> FullName,
-       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Phone)        <span class="k">AS</span> Phone,
-       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Email)        <span class="k">AS</span> Email
-<span class="k">FROM</span> dbo.Customer;</pre><textarea hidden id="r5">SELECT COUNT(*)                     AS TotalRows,
-       COUNT(DISTINCT CustomerCode) AS CustomerCode,
-       COUNT(DISTINCT FullName)     AS FullName,
-       COUNT(DISTINCT Phone)        AS Phone,
-       COUNT(DISTINCT Email)        AS Email
-FROM dbo.Customer;</textarea></div></div></div><div class="item" data-q="0.7 อ่านเส้น fk จากระบบ fk_list.sql select fk.name                               as fkname,
-       object_name(fk.parent_object_id)     as childtable,
-       object_name(fk.referenced_object_id) as parenttable
-from sys.foreign_keys as fk
-order by parenttable;"><div class="ih"><h3>0.7 อ่านเส้น FK จากระบบ</h3><span class="meta">สไลด์ 17</span></div><div class="cols c1"><div class="code"><div class="bar"><span>fk_list.sql</span><button data-i="6">คัดลอก</button></div><pre id="c6"><span class="k">SELECT</span> fk.name                               <span class="k">AS</span> FKName,
-       OBJECT_NAME(fk.parent_object_id)     <span class="k">AS</span> ChildTable,
-       OBJECT_NAME(fk.referenced_object_id) <span class="k">AS</span> ParentTable
-<span class="k">FROM</span> sys.foreign_keys <span class="k">AS</span> fk
-<span class="k">ORDER</span> <span class="k">BY</span> ParentTable;</pre><textarea hidden id="r6">SELECT fk.name                               AS FKName,
-       OBJECT_NAME(fk.parent_object_id)     AS ChildTable,
-       OBJECT_NAME(fk.referenced_object_id) AS ParentTable
-FROM sys.foreign_keys AS fk
-ORDER BY ParentTable;</textarea></div></div></div><div class="item" data-q="0.8 จากภาพสู่ sql select_project.sql select branchcode, branchname, region   -- project: เลือกคอลัมน์
-from dbo.branch
-where region = n&#x27;ภาคเหนือ&#x27;;              -- select: เลือกแถว"><div class="ih"><h3>0.8 จากภาพสู่ SQL</h3><span class="meta">สไลด์ 19</span></div><div class="cols c1"><div class="code"><div class="bar"><span>select_project.sql</span><button data-i="7">คัดลอก</button></div><pre id="c7"><span class="k">SELECT</span> BranchCode, BranchName, Region   <span class="c">-- Project: เลือกคอลัมน์</span>
-<span class="k">FROM</span> dbo.Branch
-<span class="k">WHERE</span> Region = <span class="s">N'ภาคเหนือ'</span>;              <span class="c">-- Select: เลือกแถว</span></pre><textarea hidden id="r7">SELECT BranchCode, BranchName, Region   -- Project: เลือกคอลัมน์
-FROM dbo.Branch
-WHERE Region = N&#x27;ภาคเหนือ&#x27;;              -- Select: เลือกแถว</textarea></div></div></div></section><section id="s2"><h2>Module 1 · SELECT และ WHERE</h2><div class="item" data-q="ก่อนเริ่ม · ตรวจว่าข้อมูลครบทุกตาราง check-rows.sql use tleasinglab;
+<header><h1>คำสั่ง SQL · <b>Day 1</b> <span style="color:var(--sub);font-weight:400;font-size:14px">SQL Server สำหรับ Data Analyst · 115 ชุด</span></h1><div class="sp"></div><input id="q" placeholder="ค้นหา เช่น JOIN, HAVING, Contract"></header>
+<div class="wrap"><nav><a href="#s2">Module 1 · SELECT และ WHERE <i>36</i></a><a href="#s3">Module 2 · Aggregate และ GROUP BY <i>24</i></a><a href="#s4">Module 3 · เชื่อมตารางด้วย JOIN <i>2</i></a><a href="#s5">Module 3 · INNER JOIN vs LEFT JOIN <i>5</i></a><a href="#s6">Module 3 · กับดักของ JOIN <i>10</i></a><a href="#s7">Module 3 · JOIN หลายตาราง และ UNION ALL <i>5</i></a><a href="#s8">Module 4 · CTE, VIEW และ Dataset ของตนเอง <i>14</i></a><a href="#s9">Module 4.5 · ออกแบบฐานข้อมูล: E-R และ Normalization <i>3</i></a><a href="#s10">Module 4.5 · Normalization <i>4</i></a><a href="#s11">ภาคผนวก · แบบฝึกหัดทำต่อหลังเรียน <i>12</i></a></nav><main><section id="s2"><h2>Module 1 · SELECT และ WHERE</h2><div class="item" data-q="ก่อนเริ่ม · ตรวจว่าข้อมูลครบทุกตาราง check-rows.sql use tleasinglab;
 select &#x27;branch&#x27; as tablename, count(*) as rows from dbo.branch
 union all select &#x27;staff&#x27;,    count(*) from dbo.staff
 union all select &#x27;product&#x27;,  count(*) from dbo.product
