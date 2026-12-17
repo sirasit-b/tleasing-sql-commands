@@ -1,0 +1,2284 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คำสั่ง SQL · Day 1 · SQL Server สำหรับ Data Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0d;--p:#141518;--l:#25272d;--ink:#f5f6f8;--sub:#a3a8b2;--g:#ffc000}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0e0f12ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--l);padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:18px}header h1 b{color:var(--g)}header .sp{flex:1}
+header input{font:inherit;font-size:14px;width:260px;background:var(--p);color:var(--ink);border:1px solid var(--l);border-radius:8px;padding:7px 12px}
+.wrap{display:flex;max-width:1400px;margin:0 auto}
+nav{width:270px;flex:none;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:16px 8px;border-right:1px solid var(--l)}
+nav a{display:flex;justify-content:space-between;gap:8px;color:var(--sub);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:6px;line-height:1.4}
+nav a:hover{background:#17181d;color:var(--ink)}nav i{font-style:normal;color:#6f7581}
+main{flex:1;min-width:0;padding:8px 28px 80px}
+h2{color:var(--g);font-size:20px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--l)}
+section{scroll-margin-top:70px}.item{margin:18px 0 26px}.ih{display:flex;align-items:baseline;gap:12px}h3{font-size:16px;margin:0 0 8px;font-weight:600}.meta{color:#6f7581;font-size:12.5px}
+.cols{display:grid;gap:14px}.cols.c2{grid-template-columns:1fr 1fr}
+.code{background:#0f1013;border:1px solid var(--l);border-radius:10px;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#16171b;border-bottom:1px solid var(--l);font-size:12.5px;color:var(--sub);font-family:Consolas,monospace}
+.bar button{font:600 13px 'IBM Plex Sans Thai',sans-serif;background:var(--g);color:#111;border:0;border-radius:6px;padding:4px 14px;cursor:pointer}
+.bar button.ok{background:#4ade80}
+pre{margin:0;padding:14px 16px;overflow:auto;font:14.5px/1.55 Consolas,'IBM Plex Sans Thai',monospace;color:#d6d9e0}
+.k{color:#ffc94a}.s{color:#a6da95}.n{color:#f5a97f}.c{color:#6c7383}
+.hide{display:none}.empty{color:var(--sub);padding:40px 0}
+@media(max-width:900px){nav{display:none}.cols.c2{grid-template-columns:1fr}main{padding:8px 14px 60px}}
+</style></head><body>
+<header><h1>คำสั่ง SQL · <b>Day 1</b> <span style="color:var(--sub);font-weight:400;font-size:14px">SQL Server สำหรับ Data Analyst · 122 ชุด</span></h1><div class="sp"></div><input id="q" placeholder="ค้นหา เช่น JOIN, HAVING, Contract"></header>
+<div class="wrap"><nav><a href="#s1">Module 0 · Relational Model <i>7</i></a><a href="#s2">Module 1 · SELECT และ WHERE <i>36</i></a><a href="#s3">Module 2 · Aggregate และ GROUP BY <i>24</i></a><a href="#s4">Module 3 · เชื่อมตารางด้วย JOIN <i>2</i></a><a href="#s5">Module 3 · INNER JOIN vs LEFT JOIN <i>5</i></a><a href="#s6">Module 3 · กับดักของ JOIN <i>10</i></a><a href="#s7">Module 3 · JOIN หลายตาราง และ UNION ALL <i>5</i></a><a href="#s8">Module 4 · CTE, VIEW และ Dataset ของตนเอง <i>14</i></a><a href="#s9">Module 4.5 · ออกแบบฐานข้อมูล: E-R และ Normalization <i>3</i></a><a href="#s10">Module 4.5 · Normalization <i>4</i></a><a href="#s11">ภาคผนวก · แบบฝึกหัดทำต่อหลังเรียน <i>12</i></a></nav><main><section id="s1"><h2>Module 0 · Relational Model</h2><div class="item" data-q="0.3 domain: แต่ละคอลัมน์รับค่าแบบไหน datatype.sql select column_name, data_type,
+       character_maximum_length as maxlen, is_nullable
+from information_schema.columns
+where table_schema = &#x27;dbo&#x27; and table_name = &#x27;customer&#x27;
+order by ordinal_position;"><div class="ih"><h3>0.3 Domain: แต่ละคอลัมน์รับค่าแบบไหน</h3><span class="meta">สไลด์ 8</span></div><div class="cols c1"><div class="code"><div class="bar"><span>datatype.sql</span><button data-i="1">คัดลอก</button></div><pre id="c1"><span class="k">SELECT</span> COLUMN_NAME, DATA_TYPE,
+       CHARACTER_MAXIMUM_LENGTH <span class="k">AS</span> MaxLen, IS_NULLABLE
+<span class="k">FROM</span> INFORMATION_SCHEMA.COLUMNS
+<span class="k">WHERE</span> TABLE_SCHEMA = <span class="s">'dbo'</span> <span class="k">AND</span> TABLE_NAME = <span class="s">'Customer'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ORDINAL_POSITION;</pre><textarea hidden id="r1">SELECT COLUMN_NAME, DATA_TYPE,
+       CHARACTER_MAXIMUM_LENGTH AS MaxLen, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = &#x27;dbo&#x27; AND TABLE_NAME = &#x27;Customer&#x27;
+ORDER BY ORDINAL_POSITION;</textarea></div></div></div><div class="item" data-q="0.3 null = ไม่มีค่า ไม่ใช่ 0 หรือช่องว่าง null_count.sql select count(*)                as customers,
+       count(phone)            as hasphone,
+       count(*) - count(phone) as phoneisnull,
+       count(*) - count(email) as emailisnull
+from dbo.customer;"><div class="ih"><h3>0.3 NULL = ไม่มีค่า ไม่ใช่ 0 หรือช่องว่าง</h3><span class="meta">สไลด์ 9</span></div><div class="cols c1"><div class="code"><div class="bar"><span>null_count.sql</span><button data-i="2">คัดลอก</button></div><pre id="c2"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                <span class="k">AS</span> Customers,
+       <span class="k">COUNT</span>(Phone)            <span class="k">AS</span> HasPhone,
+       <span class="k">COUNT</span>(*) - <span class="k">COUNT</span>(Phone) <span class="k">AS</span> PhoneIsNull,
+       <span class="k">COUNT</span>(*) - <span class="k">COUNT</span>(Email) <span class="k">AS</span> EmailIsNull
+<span class="k">FROM</span> dbo.Customer;</pre><textarea hidden id="r2">SELECT COUNT(*)                AS Customers,
+       COUNT(Phone)            AS HasPhone,
+       COUNT(*) - COUNT(Phone) AS PhoneIsNull,
+       COUNT(*) - COUNT(Email) AS EmailIsNull
+FROM dbo.Customer;</textarea></div></div></div><div class="item" data-q="กับดัก: เทียบ null ด้วย = ไม่ได้ null_trap.sql -- ผิด: ได้ 0 เสมอ
+select count(*) as rows
+from dbo.payment
+where paiddate = null; -- ถูก
+select count(*) as rows
+from dbo.payment
+where paiddate is null;"><div class="ih"><h3>กับดัก: เทียบ NULL ด้วย = ไม่ได้</h3><span class="meta">สไลด์ 10</span></div><div class="cols c2"><div class="code"><div class="bar"><span>null_trap.sql (1)</span><button data-i="3">คัดลอก</button></div><pre id="c3"><span class="c">-- ผิด: ได้ 0 เสมอ</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> <span class="k">Rows</span>
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> PaidDate = <span class="k">NULL</span>;</pre><textarea hidden id="r3">-- ผิด: ได้ 0 เสมอ
+SELECT COUNT(*) AS Rows
+FROM dbo.Payment
+WHERE PaidDate = NULL;</textarea></div><div class="code"><div class="bar"><span>null_trap.sql (2)</span><button data-i="4">คัดลอก</button></div><pre id="c4"><span class="c">-- ถูก</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> <span class="k">Rows</span>
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> PaidDate <span class="k">IS</span> <span class="k">NULL</span>;</pre><textarea hidden id="r4">-- ถูก
+SELECT COUNT(*) AS Rows
+FROM dbo.Payment
+WHERE PaidDate IS NULL;</textarea></div></div></div><div class="item" data-q="0.4 ตรวจว่าคอลัมน์ไหนเป็น key ได้ key_check.sql select count(*)                     as totalrows,
+       count(distinct customercode) as customercode,
+       count(distinct fullname)     as fullname,
+       count(distinct phone)        as phone,
+       count(distinct email)        as email
+from dbo.customer;"><div class="ih"><h3>0.4 ตรวจว่าคอลัมน์ไหนเป็น Key ได้</h3><span class="meta">สไลด์ 12</span></div><div class="cols c1"><div class="code"><div class="bar"><span>key_check.sql</span><button data-i="5">คัดลอก</button></div><pre id="c5"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                     <span class="k">AS</span> TotalRows,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> CustomerCode) <span class="k">AS</span> CustomerCode,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> FullName)     <span class="k">AS</span> FullName,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Phone)        <span class="k">AS</span> Phone,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Email)        <span class="k">AS</span> Email
+<span class="k">FROM</span> dbo.Customer;</pre><textarea hidden id="r5">SELECT COUNT(*)                     AS TotalRows,
+       COUNT(DISTINCT CustomerCode) AS CustomerCode,
+       COUNT(DISTINCT FullName)     AS FullName,
+       COUNT(DISTINCT Phone)        AS Phone,
+       COUNT(DISTINCT Email)        AS Email
+FROM dbo.Customer;</textarea></div></div></div><div class="item" data-q="0.7 อ่านเส้น fk จากระบบ fk_list.sql select fk.name                               as fkname,
+       object_name(fk.parent_object_id)     as childtable,
+       object_name(fk.referenced_object_id) as parenttable
+from sys.foreign_keys as fk
+order by parenttable;"><div class="ih"><h3>0.7 อ่านเส้น FK จากระบบ</h3><span class="meta">สไลด์ 17</span></div><div class="cols c1"><div class="code"><div class="bar"><span>fk_list.sql</span><button data-i="6">คัดลอก</button></div><pre id="c6"><span class="k">SELECT</span> fk.name                               <span class="k">AS</span> FKName,
+       OBJECT_NAME(fk.parent_object_id)     <span class="k">AS</span> ChildTable,
+       OBJECT_NAME(fk.referenced_object_id) <span class="k">AS</span> ParentTable
+<span class="k">FROM</span> sys.foreign_keys <span class="k">AS</span> fk
+<span class="k">ORDER</span> <span class="k">BY</span> ParentTable;</pre><textarea hidden id="r6">SELECT fk.name                               AS FKName,
+       OBJECT_NAME(fk.parent_object_id)     AS ChildTable,
+       OBJECT_NAME(fk.referenced_object_id) AS ParentTable
+FROM sys.foreign_keys AS fk
+ORDER BY ParentTable;</textarea></div></div></div><div class="item" data-q="0.8 จากภาพสู่ sql select_project.sql select branchcode, branchname, region   -- project: เลือกคอลัมน์
+from dbo.branch
+where region = n&#x27;ภาคเหนือ&#x27;;              -- select: เลือกแถว"><div class="ih"><h3>0.8 จากภาพสู่ SQL</h3><span class="meta">สไลด์ 19</span></div><div class="cols c1"><div class="code"><div class="bar"><span>select_project.sql</span><button data-i="7">คัดลอก</button></div><pre id="c7"><span class="k">SELECT</span> BranchCode, BranchName, Region   <span class="c">-- Project: เลือกคอลัมน์</span>
+<span class="k">FROM</span> dbo.Branch
+<span class="k">WHERE</span> Region = <span class="s">N'ภาคเหนือ'</span>;              <span class="c">-- Select: เลือกแถว</span></pre><textarea hidden id="r7">SELECT BranchCode, BranchName, Region   -- Project: เลือกคอลัมน์
+FROM dbo.Branch
+WHERE Region = N&#x27;ภาคเหนือ&#x27;;              -- Select: เลือกแถว</textarea></div></div></div></section><section id="s2"><h2>Module 1 · SELECT และ WHERE</h2><div class="item" data-q="ก่อนเริ่ม · ตรวจว่าข้อมูลครบทุกตาราง check-rows.sql use tleasinglab;
+select &#x27;branch&#x27; as tablename, count(*) as rows from dbo.branch
+union all select &#x27;staff&#x27;,    count(*) from dbo.staff
+union all select &#x27;product&#x27;,  count(*) from dbo.product
+union all select &#x27;customer&#x27;, count(*) from dbo.customer
+union all select &#x27;contract&#x27;, count(*) from dbo.contract
+union all select &#x27;payment&#x27;,  count_big(*) from dbo.payment;"><div class="ih"><h3>ก่อนเริ่ม · ตรวจว่าข้อมูลครบทุกตาราง</h3><span class="meta">สไลด์ 36</span></div><div class="cols c1"><div class="code"><div class="bar"><span>check-rows.sql</span><button data-i="8">คัดลอก</button></div><pre id="c8"><span class="k">USE</span> TLeasingLab;
+<span class="k">SELECT</span> <span class="s">'Branch'</span> <span class="k">AS</span> TableName, <span class="k">COUNT</span>(*) <span class="k">AS</span> <span class="k">Rows</span> <span class="k">FROM</span> dbo.Branch
+<span class="k">UNION</span> <span class="k">ALL</span> <span class="k">SELECT</span> <span class="s">'Staff'</span>,    <span class="k">COUNT</span>(*) <span class="k">FROM</span> dbo.Staff
+<span class="k">UNION</span> <span class="k">ALL</span> <span class="k">SELECT</span> <span class="s">'Product'</span>,  <span class="k">COUNT</span>(*) <span class="k">FROM</span> dbo.Product
+<span class="k">UNION</span> <span class="k">ALL</span> <span class="k">SELECT</span> <span class="s">'Customer'</span>, <span class="k">COUNT</span>(*) <span class="k">FROM</span> dbo.Customer
+<span class="k">UNION</span> <span class="k">ALL</span> <span class="k">SELECT</span> <span class="s">'Contract'</span>, <span class="k">COUNT</span>(*) <span class="k">FROM</span> dbo.Contract
+<span class="k">UNION</span> <span class="k">ALL</span> <span class="k">SELECT</span> <span class="s">'Payment'</span>,  COUNT_BIG(*) <span class="k">FROM</span> dbo.Payment;</pre><textarea hidden id="r8">USE TLeasingLab;
+SELECT &#x27;Branch&#x27; AS TableName, COUNT(*) AS Rows FROM dbo.Branch
+UNION ALL SELECT &#x27;Staff&#x27;,    COUNT(*) FROM dbo.Staff
+UNION ALL SELECT &#x27;Product&#x27;,  COUNT(*) FROM dbo.Product
+UNION ALL SELECT &#x27;Customer&#x27;, COUNT(*) FROM dbo.Customer
+UNION ALL SELECT &#x27;Contract&#x27;, COUNT(*) FROM dbo.Contract
+UNION ALL SELECT &#x27;Payment&#x27;,  COUNT_BIG(*) FROM dbo.Payment;</textarea></div></div></div><div class="item" data-q="1.1 comment: จดโน้ตและปิดโค้ดชั่วคราว comment.sql -- ดูสาขาภาคเหนือ (comment บรรทัดเดียว)
+select branchcode, branchname
+from dbo.branch
+/* where region = n&#x27;ภาคเหนือ&#x27;
+   ปิดเงื่อนไขชั่วคราว ทั้งก้อนนี้จะไม่ถูกรัน */
+where branchid &lt;= 3;"><div class="ih"><h3>1.1 Comment: จดโน้ตและปิดโค้ดชั่วคราว</h3><span class="meta">สไลด์ 41</span></div><div class="cols c1"><div class="code"><div class="bar"><span>comment.sql</span><button data-i="9">คัดลอก</button></div><pre id="c9"><span class="c">-- ดูสาขาภาคเหนือ (comment บรรทัดเดียว)</span>
+<span class="k">SELECT</span> BranchCode, BranchName
+<span class="k">FROM</span> dbo.Branch
+/* <span class="k">WHERE</span> Region = <span class="s">N'ภาคเหนือ'</span>
+   ปิดเงื่อนไขชั่วคราว ทั้งก้อนนี้จะไม่ถูกรัน */
+<span class="k">WHERE</span> BranchID &lt;= <span class="n">3</span>;</pre><textarea hidden id="r9">-- ดูสาขาภาคเหนือ (comment บรรทัดเดียว)
+SELECT BranchCode, BranchName
+FROM dbo.Branch
+/* WHERE Region = N&#x27;ภาคเหนือ&#x27;
+   ปิดเงื่อนไขชั่วคราว ทั้งก้อนนี้จะไม่ถูกรัน */
+WHERE BranchID &lt;= 3;</textarea></div></div></div><div class="item" data-q="1.2 โครงสร้าง select ครบ 4 ส่วน query.sql select contractno, contractdate, financeamount, status
+from dbo.contract
+where branchid = 7
+  and contractdate &gt;= &#x27;2026-11-01&#x27;
+order by financeamount desc;"><div class="ih"><h3>1.2 โครงสร้าง SELECT ครบ 4 ส่วน</h3><span class="meta">สไลด์ 43</span></div><div class="cols c1"><div class="code"><div class="bar"><span>query.sql</span><button data-i="10">คัดลอก</button></div><pre id="c10"><span class="k">SELECT</span> ContractNo, ContractDate, FinanceAmount, Status
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> BranchID = <span class="n">7</span>
+  <span class="k">AND</span> ContractDate &gt;= <span class="s">'2026-11-01'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceAmount <span class="k">DESC</span>;</pre><textarea hidden id="r10">SELECT ContractNo, ContractDate, FinanceAmount, Status
+FROM dbo.Contract
+WHERE BranchID = 7
+  AND ContractDate &gt;= &#x27;2026-11-01&#x27;
+ORDER BY FinanceAmount DESC;</textarea></div></div></div><div class="item" data-q="1.2 กับดัก: ใช้ alias ใน where ไม่ได้ alias-where.sql -- ผิด: msg 207
+select contractno,
+  monthlyinstallment * termmonths
+    as totalpayable
+from dbo.contract
+where totalpayable &gt; 1000000; -- ถูก: สูตรเต็มใน where
+select contractno,
+  monthlyinstallment * termmonths
+    as totalpayable
+from dbo.contract
+where monthlyinstallment * termmonths
+      &gt; 980000
+order by totalpayable desc, contractno;"><div class="ih"><h3>1.2 กับดัก: ใช้ alias ใน WHERE ไม่ได้</h3><span class="meta">สไลด์ 46</span></div><div class="cols c2"><div class="code"><div class="bar"><span>alias-where.sql (1)</span><button data-i="11">คัดลอก</button></div><pre id="c11"><span class="c">-- ผิด: Msg 207</span>
+<span class="k">SELECT</span> ContractNo,
+  MonthlyInstallment * TermMonths
+    <span class="k">AS</span> TotalPayable
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> TotalPayable &gt; <span class="n">1000000</span>;</pre><textarea hidden id="r11">-- ผิด: Msg 207
+SELECT ContractNo,
+  MonthlyInstallment * TermMonths
+    AS TotalPayable
+FROM dbo.Contract
+WHERE TotalPayable &gt; 1000000;</textarea></div><div class="code"><div class="bar"><span>alias-where.sql (2)</span><button data-i="12">คัดลอก</button></div><pre id="c12"><span class="c">-- ถูก: สูตรเต็มใน WHERE</span>
+<span class="k">SELECT</span> ContractNo,
+  MonthlyInstallment * TermMonths
+    <span class="k">AS</span> TotalPayable
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> MonthlyInstallment * TermMonths
+      &gt; <span class="n">980000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> TotalPayable <span class="k">DESC</span>, ContractNo;</pre><textarea hidden id="r12">-- ถูก: สูตรเต็มใน WHERE
+SELECT ContractNo,
+  MonthlyInstallment * TermMonths
+    AS TotalPayable
+FROM dbo.Contract
+WHERE MonthlyInstallment * TermMonths
+      &gt; 980000
+ORDER BY TotalPayable DESC, ContractNo;</textarea></div></div></div><div class="item" data-q="1.3 select * กับเลือกเฉพาะคอลัมน์ select.sql -- ใช้แค่ตอนสำรวจ
+select * from dbo.branch; -- แบบที่ควรใช้จริง
+select branchcode, branchname, region
+from dbo.branch;"><div class="ih"><h3>1.3 SELECT * กับเลือกเฉพาะคอลัมน์</h3><span class="meta">สไลด์ 48</span></div><div class="cols c2"><div class="code"><div class="bar"><span>select.sql (1)</span><button data-i="13">คัดลอก</button></div><pre id="c13"><span class="c">-- ใช้แค่ตอนสำรวจ</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> dbo.Branch;</pre><textarea hidden id="r13">-- ใช้แค่ตอนสำรวจ
+SELECT * FROM dbo.Branch;</textarea></div><div class="code"><div class="bar"><span>select.sql (2)</span><button data-i="14">คัดลอก</button></div><pre id="c14"><span class="c">-- แบบที่ควรใช้จริง</span>
+<span class="k">SELECT</span> BranchCode, BranchName, Region
+<span class="k">FROM</span> dbo.Branch;</pre><textarea hidden id="r14">-- แบบที่ควรใช้จริง
+SELECT BranchCode, BranchName, Region
+FROM dbo.Branch;</textarea></div></div></div><div class="item" data-q="1.4 top: เอาแค่ n แถวแรก top.sql -- 10 สัญญาล่าสุด
+select top (10) contractno, contractdate, financeamount
+from dbo.contract
+order by contractdate desc, contractno;"><div class="ih"><h3>1.4 TOP: เอาแค่ n แถวแรก</h3><span class="meta">สไลด์ 51</span></div><div class="cols c1"><div class="code"><div class="bar"><span>top.sql</span><button data-i="15">คัดลอก</button></div><pre id="c15"><span class="c">-- 10 สัญญาล่าสุด</span>
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">10</span>) ContractNo, ContractDate, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate <span class="k">DESC</span>, ContractNo;</pre><textarea hidden id="r15">-- 10 สัญญาล่าสุด
+SELECT TOP (10) ContractNo, ContractDate, FinanceAmount
+FROM dbo.Contract
+ORDER BY ContractDate DESC, ContractNo;</textarea></div></div></div><div class="item" data-q="1.4 กับดัก: ค่าเท่ากัน (ties) ทำให้ top สุ่ม top-ties.sql -- ผลอาจไม่เหมือนเพื่อน
+select top (5) contractno, financeamount
+from dbo.contract
+order by financeamount desc; -- เอาทุกแถวที่เสมอกับแถวสุดท้าย
+select top (5) with ties
+       contractno, financeamount
+from dbo.contract
+order by financeamount desc;"><div class="ih"><h3>1.4 กับดัก: ค่าเท่ากัน (ties) ทำให้ TOP สุ่ม</h3><span class="meta">สไลด์ 53</span></div><div class="cols c2"><div class="code"><div class="bar"><span>top-ties.sql (1)</span><button data-i="16">คัดลอก</button></div><pre id="c16"><span class="c">-- ผลอาจไม่เหมือนเพื่อน</span>
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>) ContractNo, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceAmount <span class="k">DESC</span>;</pre><textarea hidden id="r16">-- ผลอาจไม่เหมือนเพื่อน
+SELECT TOP (5) ContractNo, FinanceAmount
+FROM dbo.Contract
+ORDER BY FinanceAmount DESC;</textarea></div><div class="code"><div class="bar"><span>top-ties.sql (2)</span><button data-i="17">คัดลอก</button></div><pre id="c17"><span class="c">-- เอาทุกแถวที่เสมอกับแถวสุดท้าย</span>
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>) <span class="k">WITH</span> <span class="k">TIES</span>
+       ContractNo, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceAmount <span class="k">DESC</span>;</pre><textarea hidden id="r17">-- เอาทุกแถวที่เสมอกับแถวสุดท้าย
+SELECT TOP (5) WITH TIES
+       ContractNo, FinanceAmount
+FROM dbo.Contract
+ORDER BY FinanceAmount DESC;</textarea></div></div></div><div class="item" data-q="1.5 distinct: ดูว่ามีค่าอะไรบ้าง distinct.sql select distinct region
+from dbo.branch
+order by region;"><div class="ih"><h3>1.5 DISTINCT: ดูว่ามีค่าอะไรบ้าง</h3><span class="meta">สไลด์ 55</span></div><div class="cols c1"><div class="code"><div class="bar"><span>distinct.sql</span><button data-i="18">คัดลอก</button></div><pre id="c18"><span class="k">SELECT</span> <span class="k">DISTINCT</span> Region
+<span class="k">FROM</span> dbo.Branch
+<span class="k">ORDER</span> <span class="k">BY</span> Region;</pre><textarea hidden id="r18">SELECT DISTINCT Region
+FROM dbo.Branch
+ORDER BY Region;</textarea></div></div></div><div class="item" data-q="1.5 distinct หลายคอลัมน์ = ไม่ซ้ำทั้งคู่ distinct2.sql select distinct region, province
+from dbo.branch
+order by region, province;"><div class="ih"><h3>1.5 DISTINCT หลายคอลัมน์ = ไม่ซ้ำทั้งคู่</h3><span class="meta">สไลด์ 57</span></div><div class="cols c1"><div class="code"><div class="bar"><span>distinct2.sql</span><button data-i="19">คัดลอก</button></div><pre id="c19"><span class="k">SELECT</span> <span class="k">DISTINCT</span> Region, Province
+<span class="k">FROM</span> dbo.Branch
+<span class="k">ORDER</span> <span class="k">BY</span> Region, Province;</pre><textarea hidden id="r19">SELECT DISTINCT Region, Province
+FROM dbo.Branch
+ORDER BY Region, Province;</textarea></div></div></div><div class="item" data-q="1.6 alias: ตั้งชื่อคอลัมน์และชื่อตาราง alias.sql select productcode as [รหัสสินค้า],
+       productname as [ชื่อสินค้า],
+       listprice   as [ราคาตั้ง],
+       listprice * 0.25 as [ดาวน์ 25%]
+from dbo.product as p
+where p.category = n&#x27;รถยนต์&#x27;
+order by [ราคาตั้ง] desc;"><div class="ih"><h3>1.6 Alias: ตั้งชื่อคอลัมน์และชื่อตาราง</h3><span class="meta">สไลด์ 59</span></div><div class="cols c1"><div class="code"><div class="bar"><span>alias.sql</span><button data-i="20">คัดลอก</button></div><pre id="c20"><span class="k">SELECT</span> ProductCode <span class="k">AS</span> [รหัสสินค้า],
+       ProductName <span class="k">AS</span> [ชื่อสินค้า],
+       ListPrice   <span class="k">AS</span> [ราคาตั้ง],
+       ListPrice * <span class="n">0.25</span> <span class="k">AS</span> [ดาวน์ <span class="n">25</span>%]
+<span class="k">FROM</span> dbo.Product <span class="k">AS</span> p
+<span class="k">WHERE</span> p.Category = <span class="s">N'รถยนต์'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> [ราคาตั้ง] <span class="k">DESC</span>;</pre><textarea hidden id="r20">SELECT ProductCode AS [รหัสสินค้า],
+       ProductName AS [ชื่อสินค้า],
+       ListPrice   AS [ราคาตั้ง],
+       ListPrice * 0.25 AS [ดาวน์ 25%]
+FROM dbo.Product AS p
+WHERE p.Category = N&#x27;รถยนต์&#x27;
+ORDER BY [ราคาตั้ง] DESC;</textarea></div></div></div><div class="item" data-q="1.7 where: เปรียบเทียบด้วย = &lt;&gt; &gt; &lt; where.sql -- สัญญา default ของสาขาภูเก็ตที่ทำตั้งแต่ปี 2026
+select contractno, contractdate, financeamount, status
+from dbo.contract
+where status = n&#x27;default&#x27;
+  and branchid = 20
+  and contractdate &gt;= &#x27;2026-01-01&#x27;;"><div class="ih"><h3>1.7 WHERE: เปรียบเทียบด้วย = &lt;&gt; &gt; &lt;</h3><span class="meta">สไลด์ 61</span></div><div class="cols c1"><div class="code"><div class="bar"><span>where.sql</span><button data-i="21">คัดลอก</button></div><pre id="c21"><span class="c">-- สัญญา Default ของสาขาภูเก็ตที่ทำตั้งแต่ปี 2026</span>
+<span class="k">SELECT</span> ContractNo, ContractDate, FinanceAmount, Status
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status = <span class="s">N'Default'</span>
+  <span class="k">AND</span> BranchID = <span class="n">20</span>
+  <span class="k">AND</span> ContractDate &gt;= <span class="s">'2026-01-01'</span>;</pre><textarea hidden id="r21">-- สัญญา Default ของสาขาภูเก็ตที่ทำตั้งแต่ปี 2026
+SELECT ContractNo, ContractDate, FinanceAmount, Status
+FROM dbo.Contract
+WHERE Status = N&#x27;Default&#x27;
+  AND BranchID = 20
+  AND ContractDate &gt;= &#x27;2026-01-01&#x27;;</textarea></div></div></div><div class="item" data-q="1.7 between: ช่วงค่า รวมหัวและท้าย between.sql -- สินค้าราคา 50,000 ถึง 60,000 บาท
+select productcode, productname, listprice
+from dbo.product
+where listprice between 50000 and 60000
+order by listprice;"><div class="ih"><h3>1.7 BETWEEN: ช่วงค่า รวมหัวและท้าย</h3><span class="meta">สไลด์ 63</span></div><div class="cols c1"><div class="code"><div class="bar"><span>between.sql</span><button data-i="22">คัดลอก</button></div><pre id="c22"><span class="c">-- สินค้าราคา 50,000 ถึง 60,000 บาท</span>
+<span class="k">SELECT</span> ProductCode, ProductName, ListPrice
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> ListPrice <span class="k">BETWEEN</span> <span class="n">50000</span> <span class="k">AND</span> <span class="n">60000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ListPrice;</pre><textarea hidden id="r22">-- สินค้าราคา 50,000 ถึง 60,000 บาท
+SELECT ProductCode, ProductName, ListPrice
+FROM dbo.Product
+WHERE ListPrice BETWEEN 50000 AND 60000
+ORDER BY ListPrice;</textarea></div></div></div><div class="item" data-q="1.7 กับดักวันที่: between กับคอลัมน์ datetime between-trap.sql declare @paidat datetime = &#x27;2026-01-31 14:30&#x27;;
+select @paidat as paidat, n&#x27;between เจอ&#x27; as result
+where @paidat between &#x27;2026-01-01&#x27; and &#x27;2026-01-31&#x27;;
+select @paidat as paidat, n&#x27;&gt;= และ &lt; เจอ&#x27; as result
+where @paidat &gt;= &#x27;2026-01-01&#x27; and @paidat &lt; &#x27;2026-02-01&#x27;;"><div class="ih"><h3>1.7 กับดักวันที่: BETWEEN กับคอลัมน์ datetime</h3><span class="meta">สไลด์ 65</span></div><div class="cols c1"><div class="code"><div class="bar"><span>between-trap.sql</span><button data-i="23">คัดลอก</button></div><pre id="c23"><span class="k">DECLARE</span> @PaidAt datetime = <span class="s">'2026-01-31 14:30'</span>;
+<span class="k">SELECT</span> @PaidAt <span class="k">AS</span> PaidAt, <span class="s">N'BETWEEN เจอ'</span> <span class="k">AS</span> Result
+<span class="k">WHERE</span> @PaidAt <span class="k">BETWEEN</span> <span class="s">'2026-01-01'</span> <span class="k">AND</span> <span class="s">'2026-01-31'</span>;
+<span class="k">SELECT</span> @PaidAt <span class="k">AS</span> PaidAt, <span class="s">N'&gt;= และ &lt; เจอ'</span> <span class="k">AS</span> Result
+<span class="k">WHERE</span> @PaidAt &gt;= <span class="s">'2026-01-01'</span> <span class="k">AND</span> @PaidAt &lt; <span class="s">'2026-02-01'</span>;</pre><textarea hidden id="r23">DECLARE @PaidAt datetime = &#x27;2026-01-31 14:30&#x27;;
+SELECT @PaidAt AS PaidAt, N&#x27;BETWEEN เจอ&#x27; AS Result
+WHERE @PaidAt BETWEEN &#x27;2026-01-01&#x27; AND &#x27;2026-01-31&#x27;;
+SELECT @PaidAt AS PaidAt, N&#x27;&gt;= และ &lt; เจอ&#x27; AS Result
+WHERE @PaidAt &gt;= &#x27;2026-01-01&#x27; AND @PaidAt &lt; &#x27;2026-02-01&#x27;;</textarea></div></div></div><div class="item" data-q="1.7 สูตรช่วงวันที่ที่ปลอดภัยเสมอ date-range.sql -- สัญญาของสาขาภูเก็ตเดือน พ.ย. 2026 (ได้ 177 แถว)
+select contractno, contractdate, financeamount
+from dbo.contract
+where branchid = 20
+  and contractdate &gt;= &#x27;2026-11-01&#x27;
+  and contractdate &lt;  &#x27;2026-12-01&#x27;
+order by contractdate, contractno;"><div class="ih"><h3>1.7 สูตรช่วงวันที่ที่ปลอดภัยเสมอ</h3><span class="meta">สไลด์ 67</span></div><div class="cols c1"><div class="code"><div class="bar"><span>date-range.sql</span><button data-i="24">คัดลอก</button></div><pre id="c24"><span class="c">-- สัญญาของสาขาภูเก็ตเดือน พ.ย. 2026 (ได้ 177 แถว)</span>
+<span class="k">SELECT</span> ContractNo, ContractDate, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> BranchID = <span class="n">20</span>
+  <span class="k">AND</span> ContractDate &gt;= <span class="s">'2026-11-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2026-12-01'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate, ContractNo;</pre><textarea hidden id="r24">-- สัญญาของสาขาภูเก็ตเดือน พ.ย. 2026 (ได้ 177 แถว)
+SELECT ContractNo, ContractDate, FinanceAmount
+FROM dbo.Contract
+WHERE BranchID = 20
+  AND ContractDate &gt;= &#x27;2026-11-01&#x27;
+  AND ContractDate &lt;  &#x27;2026-12-01&#x27;
+ORDER BY ContractDate, ContractNo;</textarea></div></div></div><div class="item" data-q="1.7 in และ not in: ตรงกับค่าใดค่าหนึ่ง in.sql select productcode, productname, category, listprice
+from dbo.product
+where category in (n&#x27;โทรศัพท์มือถือ&#x27;, n&#x27;เครื่องใช้ไฟฟ้า&#x27;)
+order by category, listprice desc;
+
+select branchcode, branchname, region
+from dbo.branch
+where region not in (n&#x27;กรุงเทพและปริมณฑล&#x27;, n&#x27;ภาคกลาง&#x27;);"><div class="ih"><h3>1.7 IN และ NOT IN: ตรงกับค่าใดค่าหนึ่ง</h3><span class="meta">สไลด์ 69</span></div><div class="cols c1"><div class="code"><div class="bar"><span>in.sql</span><button data-i="25">คัดลอก</button></div><pre id="c25"><span class="k">SELECT</span> ProductCode, ProductName, Category, ListPrice
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> Category <span class="k">IN</span> (<span class="s">N'โทรศัพท์มือถือ'</span>, <span class="s">N'เครื่องใช้ไฟฟ้า'</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> Category, ListPrice <span class="k">DESC</span>;
+
+<span class="k">SELECT</span> BranchCode, BranchName, Region
+<span class="k">FROM</span> dbo.Branch
+<span class="k">WHERE</span> Region <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">N'กรุงเทพและปริมณฑล'</span>, <span class="s">N'ภาคกลาง'</span>);</pre><textarea hidden id="r25">SELECT ProductCode, ProductName, Category, ListPrice
+FROM dbo.Product
+WHERE Category IN (N&#x27;โทรศัพท์มือถือ&#x27;, N&#x27;เครื่องใช้ไฟฟ้า&#x27;)
+ORDER BY Category, ListPrice DESC;
+
+SELECT BranchCode, BranchName, Region
+FROM dbo.Branch
+WHERE Region NOT IN (N&#x27;กรุงเทพและปริมณฑล&#x27;, N&#x27;ภาคกลาง&#x27;);</textarea></div></div></div><div class="item" data-q="1.7 like: ค้นหาตามรูปแบบ like.sql select productcode, productname
+from dbo.product
+where productname like n&#x27;%160%&#x27;; select productcode, productname
+from dbo.product
+where productcode like &#x27;mc00_&#x27;;"><div class="ih"><h3>1.7 LIKE: ค้นหาตามรูปแบบ</h3><span class="meta">สไลด์ 71</span></div><div class="cols c2"><div class="code"><div class="bar"><span>like.sql (1)</span><button data-i="26">คัดลอก</button></div><pre id="c26"><span class="k">SELECT</span> ProductCode, ProductName
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> ProductName <span class="k">LIKE</span> <span class="s">N'%160%'</span>;</pre><textarea hidden id="r26">SELECT ProductCode, ProductName
+FROM dbo.Product
+WHERE ProductName LIKE N&#x27;%160%&#x27;;</textarea></div><div class="code"><div class="bar"><span>like.sql (2)</span><button data-i="27">คัดลอก</button></div><pre id="c27"><span class="k">SELECT</span> ProductCode, ProductName
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> ProductCode <span class="k">LIKE</span> <span class="s">'MC00_'</span>;</pre><textarea hidden id="r27">SELECT ProductCode, ProductName
+FROM dbo.Product
+WHERE ProductCode LIKE &#x27;MC00_&#x27;;</textarea></div></div></div><div class="item" data-q="1.7 like กับเลขที่สัญญา like-contract.sql -- สัญญาที่ทำวันที่ 30 พ.ย. 2026
+select contractno, contractdate, financeamount
+from dbo.contract
+where contractno like &#x27;tl261130%&#x27;
+order by contractno;"><div class="ih"><h3>1.7 LIKE กับเลขที่สัญญา</h3><span class="meta">สไลด์ 73</span></div><div class="cols c1"><div class="code"><div class="bar"><span>like-contract.sql</span><button data-i="28">คัดลอก</button></div><pre id="c28"><span class="c">-- สัญญาที่ทำวันที่ 30 พ.ย. 2026</span>
+<span class="k">SELECT</span> ContractNo, ContractDate, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractNo <span class="k">LIKE</span> <span class="s">'TL261130%'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ContractNo;</pre><textarea hidden id="r28">-- สัญญาที่ทำวันที่ 30 พ.ย. 2026
+SELECT ContractNo, ContractDate, FinanceAmount
+FROM dbo.Contract
+WHERE ContractNo LIKE &#x27;TL261130%&#x27;
+ORDER BY ContractNo;</textarea></div></div></div><div class="item" data-q="1.7 and / or: ใส่วงเล็บเสมอ and-or.sql -- ผิด: ไม่มีวงเล็บ
+select contractno, branchid, status
+from dbo.contract
+where status = n&#x27;default&#x27;
+  and branchid = 1 or branchid = 2; -- ถูก: ใส่วงเล็บ
+select contractno, branchid, status
+from dbo.contract
+where status = n&#x27;default&#x27;
+  and (branchid = 1 or branchid = 2);"><div class="ih"><h3>1.7 AND / OR: ใส่วงเล็บเสมอ</h3><span class="meta">สไลด์ 75</span></div><div class="cols c2"><div class="code"><div class="bar"><span>and-or.sql (1)</span><button data-i="29">คัดลอก</button></div><pre id="c29"><span class="c">-- ผิด: ไม่มีวงเล็บ</span>
+<span class="k">SELECT</span> ContractNo, BranchID, Status
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status = <span class="s">N'Default'</span>
+  <span class="k">AND</span> BranchID = <span class="n">1</span> <span class="k">OR</span> BranchID = <span class="n">2</span>;</pre><textarea hidden id="r29">-- ผิด: ไม่มีวงเล็บ
+SELECT ContractNo, BranchID, Status
+FROM dbo.Contract
+WHERE Status = N&#x27;Default&#x27;
+  AND BranchID = 1 OR BranchID = 2;</textarea></div><div class="code"><div class="bar"><span>and-or.sql (2)</span><button data-i="30">คัดลอก</button></div><pre id="c30"><span class="c">-- ถูก: ใส่วงเล็บ</span>
+<span class="k">SELECT</span> ContractNo, BranchID, Status
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status = <span class="s">N'Default'</span>
+  <span class="k">AND</span> (BranchID = <span class="n">1</span> <span class="k">OR</span> BranchID = <span class="n">2</span>);</pre><textarea hidden id="r30">-- ถูก: ใส่วงเล็บ
+SELECT ContractNo, BranchID, Status
+FROM dbo.Contract
+WHERE Status = N&#x27;Default&#x27;
+  AND (BranchID = 1 OR BranchID = 2);</textarea></div></div></div><div class="item" data-q="1.8 null: = null ไม่เคยเจออะไร null.sql -- กับดัก
+select customercode, fullname,
+       phone, email
+from dbo.customer
+where phone = null; -- ถูก
+select customercode, fullname,
+       phone, email
+from dbo.customer
+where phone is null;"><div class="ih"><h3>1.8 NULL: = NULL ไม่เคยเจออะไร</h3><span class="meta">สไลด์ 77</span></div><div class="cols c2"><div class="code"><div class="bar"><span>null.sql (1)</span><button data-i="31">คัดลอก</button></div><pre id="c31"><span class="c">-- กับดัก</span>
+<span class="k">SELECT</span> CustomerCode, FullName,
+       Phone, Email
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> Phone = <span class="k">NULL</span>;</pre><textarea hidden id="r31">-- กับดัก
+SELECT CustomerCode, FullName,
+       Phone, Email
+FROM dbo.Customer
+WHERE Phone = NULL;</textarea></div><div class="code"><div class="bar"><span>null.sql (2)</span><button data-i="32">คัดลอก</button></div><pre id="c32"><span class="c">-- ถูก</span>
+<span class="k">SELECT</span> CustomerCode, FullName,
+       Phone, Email
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> Phone <span class="k">IS</span> <span class="k">NULL</span>;</pre><textarea hidden id="r32">-- ถูก
+SELECT CustomerCode, FullName,
+       Phone, Email
+FROM dbo.Customer
+WHERE Phone IS NULL;</textarea></div></div></div><div class="item" data-q="1.8 coalesce: แทน null ด้วยค่าที่อ่านรู้เรื่อง coalesce.sql select top (10)
+       customercode,
+       fullname,
+       coalesce(phone, n&#x27;ไม่มีเบอร์&#x27;) as phone,
+       coalesce(phone, email, n&#x27;ไม่มีช่องทางติดต่อ&#x27;) as contactinfo
+from dbo.customer
+where phone is null
+order by customerid;"><div class="ih"><h3>1.8 COALESCE: แทน NULL ด้วยค่าที่อ่านรู้เรื่อง</h3><span class="meta">สไลด์ 79</span></div><div class="cols c1"><div class="code"><div class="bar"><span>coalesce.sql</span><button data-i="33">คัดลอก</button></div><pre id="c33"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">10</span>)
+       CustomerCode,
+       FullName,
+       <span class="k">COALESCE</span>(Phone, <span class="s">N'ไม่มีเบอร์'</span>) <span class="k">AS</span> Phone,
+       <span class="k">COALESCE</span>(Phone, Email, <span class="s">N'ไม่มีช่องทางติดต่อ'</span>) <span class="k">AS</span> ContactInfo
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> Phone <span class="k">IS</span> <span class="k">NULL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> CustomerID;</pre><textarea hidden id="r33">SELECT TOP (10)
+       CustomerCode,
+       FullName,
+       COALESCE(Phone, N&#x27;ไม่มีเบอร์&#x27;) AS Phone,
+       COALESCE(Phone, Email, N&#x27;ไม่มีช่องทางติดต่อ&#x27;) AS ContactInfo
+FROM dbo.Customer
+WHERE Phone IS NULL
+ORDER BY CustomerID;</textarea></div></div></div><div class="item" data-q="1.9 ข้อความภาษาไทยต้องมี n นำหน้า n-prefix.sql -- ลืม n
+select branchcode, branchname
+from dbo.branch
+where region = &#x27;ภาคเหนือ&#x27;; -- ใส่ n
+select branchcode, branchname
+from dbo.branch
+where region = n&#x27;ภาคเหนือ&#x27;;"><div class="ih"><h3>1.9 ข้อความภาษาไทยต้องมี N นำหน้า</h3><span class="meta">สไลด์ 81</span></div><div class="cols c2"><div class="code"><div class="bar"><span>n-prefix.sql (1)</span><button data-i="34">คัดลอก</button></div><pre id="c34"><span class="c">-- ลืม N</span>
+<span class="k">SELECT</span> BranchCode, BranchName
+<span class="k">FROM</span> dbo.Branch
+<span class="k">WHERE</span> Region = <span class="s">'ภาคเหนือ'</span>;</pre><textarea hidden id="r34">-- ลืม N
+SELECT BranchCode, BranchName
+FROM dbo.Branch
+WHERE Region = &#x27;ภาคเหนือ&#x27;;</textarea></div><div class="code"><div class="bar"><span>n-prefix.sql (2)</span><button data-i="35">คัดลอก</button></div><pre id="c35"><span class="c">-- ใส่ N</span>
+<span class="k">SELECT</span> BranchCode, BranchName
+<span class="k">FROM</span> dbo.Branch
+<span class="k">WHERE</span> Region = <span class="s">N'ภาคเหนือ'</span>;</pre><textarea hidden id="r35">-- ใส่ N
+SELECT BranchCode, BranchName
+FROM dbo.Branch
+WHERE Region = N&#x27;ภาคเหนือ&#x27;;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 1-2 lab-1-2.sql -- โจทย์ 1
+select branchcode, branchname, province
+from dbo.branch
+where region = n&#x27;ภาคใต้&#x27;; -- โจทย์ 2
+select distinct status
+from dbo.contract;"><div class="ih"><h3>เฉลย: โจทย์ 1-2</h3><span class="meta">สไลด์ 84</span></div><div class="cols c2"><div class="code"><div class="bar"><span>lab-1-2.sql (1)</span><button data-i="36">คัดลอก</button></div><pre id="c36"><span class="c">-- โจทย์ 1</span>
+<span class="k">SELECT</span> BranchCode, BranchName, Province
+<span class="k">FROM</span> dbo.Branch
+<span class="k">WHERE</span> Region = <span class="s">N'ภาคใต้'</span>;</pre><textarea hidden id="r36">-- โจทย์ 1
+SELECT BranchCode, BranchName, Province
+FROM dbo.Branch
+WHERE Region = N&#x27;ภาคใต้&#x27;;</textarea></div><div class="code"><div class="bar"><span>lab-1-2.sql (2)</span><button data-i="37">คัดลอก</button></div><pre id="c37"><span class="c">-- โจทย์ 2</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> Status
+<span class="k">FROM</span> dbo.Contract;</pre><textarea hidden id="r37">-- โจทย์ 2
+SELECT DISTINCT Status
+FROM dbo.Contract;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 3-4 lab-3-4.sql -- โจทย์ 3
+select productcode, productname,
+       brand, listprice
+from dbo.product
+where category = n&#x27;โทรศัพท์มือถือ&#x27;
+order by listprice desc; -- โจทย์ 4
+select top (10) contractno, contractdate,
+       productid, financeamount, status
+from dbo.contract
+where branchid = 20
+order by contractdate desc, contractno desc;"><div class="ih"><h3>เฉลย: โจทย์ 3-4</h3><span class="meta">สไลด์ 86</span></div><div class="cols c2"><div class="code"><div class="bar"><span>lab-3-4.sql (1)</span><button data-i="38">คัดลอก</button></div><pre id="c38"><span class="c">-- โจทย์ 3</span>
+<span class="k">SELECT</span> ProductCode, ProductName,
+       Brand, ListPrice
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> Category = <span class="s">N'โทรศัพท์มือถือ'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ListPrice <span class="k">DESC</span>;</pre><textarea hidden id="r38">-- โจทย์ 3
+SELECT ProductCode, ProductName,
+       Brand, ListPrice
+FROM dbo.Product
+WHERE Category = N&#x27;โทรศัพท์มือถือ&#x27;
+ORDER BY ListPrice DESC;</textarea></div><div class="code"><div class="bar"><span>lab-3-4.sql (2)</span><button data-i="39">คัดลอก</button></div><pre id="c39"><span class="c">-- โจทย์ 4</span>
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">10</span>) ContractNo, ContractDate,
+       ProductID, FinanceAmount, Status
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> BranchID = <span class="n">20</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate <span class="k">DESC</span>, ContractNo <span class="k">DESC</span>;</pre><textarea hidden id="r39">-- โจทย์ 4
+SELECT TOP (10) ContractNo, ContractDate,
+       ProductID, FinanceAmount, Status
+FROM dbo.Contract
+WHERE BranchID = 20
+ORDER BY ContractDate DESC, ContractNo DESC;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 5 lab-5.sql -- (ก) จากเลขที่สัญญา
+select contractno, contractdate,
+       financeamount
+from dbo.contract
+where contractno like &#x27;tl2601%&#x27;; -- (ข) จากวันที่
+select contractno, contractdate,
+       financeamount
+from dbo.contract
+where contractdate &gt;= &#x27;2026-01-01&#x27;
+  and contractdate &lt;  &#x27;2026-02-01&#x27;;"><div class="ih"><h3>เฉลย: โจทย์ 5</h3><span class="meta">สไลด์ 89</span></div><div class="cols c2"><div class="code"><div class="bar"><span>lab-5.sql (1)</span><button data-i="40">คัดลอก</button></div><pre id="c40"><span class="c">-- (ก) จากเลขที่สัญญา</span>
+<span class="k">SELECT</span> ContractNo, ContractDate,
+       FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractNo <span class="k">LIKE</span> <span class="s">'TL2601%'</span>;</pre><textarea hidden id="r40">-- (ก) จากเลขที่สัญญา
+SELECT ContractNo, ContractDate,
+       FinanceAmount
+FROM dbo.Contract
+WHERE ContractNo LIKE &#x27;TL2601%&#x27;;</textarea></div><div class="code"><div class="bar"><span>lab-5.sql (2)</span><button data-i="41">คัดลอก</button></div><pre id="c41"><span class="c">-- (ข) จากวันที่</span>
+<span class="k">SELECT</span> ContractNo, ContractDate,
+       FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2026-01-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2026-02-01'</span>;</pre><textarea hidden id="r41">-- (ข) จากวันที่
+SELECT ContractNo, ContractDate,
+       FinanceAmount
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2026-01-01&#x27;
+  AND ContractDate &lt;  &#x27;2026-02-01&#x27;;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 6-7 lab-6-7.sql -- โจทย์ 6
+select customercode, fullname, phone,
+       email, registereddate
+from dbo.customer
+where branchid = 7
+  and phone is null
+  and email is null
+order by customercode; -- โจทย์ 7
+select customercode, fullname,
+       gender, registereddate
+from dbo.customer
+where fullname like n&#x27;สม%&#x27;
+  and branchid = 1
+  and registereddate &gt;= &#x27;2026-10-01&#x27;
+  and registereddate &lt;  &#x27;2026-12-01&#x27;
+order by registereddate, customercode;"><div class="ih"><h3>เฉลย: โจทย์ 6-7</h3><span class="meta">สไลด์ 91</span></div><div class="cols c2"><div class="code"><div class="bar"><span>lab-6-7.sql (1)</span><button data-i="42">คัดลอก</button></div><pre id="c42"><span class="c">-- โจทย์ 6</span>
+<span class="k">SELECT</span> CustomerCode, FullName, Phone,
+       Email, RegisteredDate
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> BranchID = <span class="n">7</span>
+  <span class="k">AND</span> Phone <span class="k">IS</span> <span class="k">NULL</span>
+  <span class="k">AND</span> Email <span class="k">IS</span> <span class="k">NULL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> CustomerCode;</pre><textarea hidden id="r42">-- โจทย์ 6
+SELECT CustomerCode, FullName, Phone,
+       Email, RegisteredDate
+FROM dbo.Customer
+WHERE BranchID = 7
+  AND Phone IS NULL
+  AND Email IS NULL
+ORDER BY CustomerCode;</textarea></div><div class="code"><div class="bar"><span>lab-6-7.sql (2)</span><button data-i="43">คัดลอก</button></div><pre id="c43"><span class="c">-- โจทย์ 7</span>
+<span class="k">SELECT</span> CustomerCode, FullName,
+       Gender, RegisteredDate
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> FullName <span class="k">LIKE</span> <span class="s">N'สม%'</span>
+  <span class="k">AND</span> BranchID = <span class="n">1</span>
+  <span class="k">AND</span> RegisteredDate &gt;= <span class="s">'2026-10-01'</span>
+  <span class="k">AND</span> RegisteredDate &lt;  <span class="s">'2026-12-01'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> RegisteredDate, CustomerCode;</pre><textarea hidden id="r43">-- โจทย์ 7
+SELECT CustomerCode, FullName,
+       Gender, RegisteredDate
+FROM dbo.Customer
+WHERE FullName LIKE N&#x27;สม%&#x27;
+  AND BranchID = 1
+  AND RegisteredDate &gt;= &#x27;2026-10-01&#x27;
+  AND RegisteredDate &lt;  &#x27;2026-12-01&#x27;
+ORDER BY RegisteredDate, CustomerCode;</textarea></div></div></div></section><section id="s3"><h2>Module 2 · Aggregate และ GROUP BY</h2><div class="item" data-q="2.1 ตัวเลขจริง: ตาราง payment ใหญ่แค่ไหน payment_size.sql select count(*) as paymentrows
+from dbo.payment;
+
+exec sp_spaceused n&#x27;dbo.payment&#x27;;"><div class="ih"><h3>2.1 ตัวเลขจริง: ตาราง Payment ใหญ่แค่ไหน</h3><span class="meta">สไลด์ 100</span></div><div class="cols c1"><div class="code"><div class="bar"><span>payment_size.sql</span><button data-i="44">คัดลอก</button></div><pre id="c44"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> PaymentRows
+<span class="k">FROM</span> dbo.Payment;
+
+<span class="k">EXEC</span> sp_spaceused <span class="s">N'dbo.Payment'</span>;</pre><textarea hidden id="r44">SELECT COUNT(*) AS PaymentRows
+FROM dbo.Payment;
+
+EXEC sp_spaceused N&#x27;dbo.Payment&#x27;;</textarea></div></div></div><div class="item" data-q="2.1 demo: สรุปยอดรับชำระรายสาขา รายเดือน demo_branch_month.sql select c.branchid,
+       year(p.paiddate)  as paidyear,
+       month(p.paiddate) as paidmonth,
+       count(*)          as installments,
+       sum(p.amountpaid) as totalpaid
+from dbo.payment as p
+join dbo.contract as c on c.contractid = p.contractid
+where p.paiddate is not null
+group by c.branchid, year(p.paiddate), month(p.paiddate)
+order by c.branchid, paidyear, paidmonth;"><div class="ih"><h3>2.1 Demo: สรุปยอดรับชำระรายสาขา รายเดือน</h3><span class="meta">สไลด์ 102</span></div><div class="cols c1"><div class="code"><div class="bar"><span>demo_branch_month.sql</span><button data-i="45">คัดลอก</button></div><pre id="c45"><span class="k">SELECT</span> c.BranchID,
+       <span class="k">YEAR</span>(p.PaidDate)  <span class="k">AS</span> PaidYear,
+       <span class="k">MONTH</span>(p.PaidDate) <span class="k">AS</span> PaidMonth,
+       <span class="k">COUNT</span>(*)          <span class="k">AS</span> Installments,
+       <span class="k">SUM</span>(p.AmountPaid) <span class="k">AS</span> TotalPaid
+<span class="k">FROM</span> dbo.Payment <span class="k">AS</span> p
+<span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> c <span class="k">ON</span> c.ContractID = p.ContractID
+<span class="k">WHERE</span> p.PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.BranchID, <span class="k">YEAR</span>(p.PaidDate), <span class="k">MONTH</span>(p.PaidDate)
+<span class="k">ORDER</span> <span class="k">BY</span> c.BranchID, PaidYear, PaidMonth;</pre><textarea hidden id="r45">SELECT c.BranchID,
+       YEAR(p.PaidDate)  AS PaidYear,
+       MONTH(p.PaidDate) AS PaidMonth,
+       COUNT(*)          AS Installments,
+       SUM(p.AmountPaid) AS TotalPaid
+FROM dbo.Payment AS p
+JOIN dbo.Contract AS c ON c.ContractID = p.ContractID
+WHERE p.PaidDate IS NOT NULL
+GROUP BY c.BranchID, YEAR(p.PaidDate), MONTH(p.PaidDate)
+ORDER BY c.BranchID, PaidYear, PaidMonth;</textarea></div></div></div><div class="item" data-q="2.2 ตัวอย่าง: นับลูกค้า 3 แบบ count_customer.sql select count(*)                 as allcustomers,
+       count(phone)             as hasphone,
+       count(email)             as hasemail,
+       count(distinct province) as provinces,
+       count(distinct branchid) as branches
+from dbo.customer;"><div class="ih"><h3>2.2 ตัวอย่าง: นับลูกค้า 3 แบบ</h3><span class="meta">สไลด์ 106</span></div><div class="cols c1"><div class="code"><div class="bar"><span>count_customer.sql</span><button data-i="46">คัดลอก</button></div><pre id="c46"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                 <span class="k">AS</span> AllCustomers,
+       <span class="k">COUNT</span>(Phone)             <span class="k">AS</span> HasPhone,
+       <span class="k">COUNT</span>(Email)             <span class="k">AS</span> HasEmail,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Province) <span class="k">AS</span> Provinces,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> BranchID) <span class="k">AS</span> Branches
+<span class="k">FROM</span> dbo.Customer;</pre><textarea hidden id="r46">SELECT COUNT(*)                 AS AllCustomers,
+       COUNT(Phone)             AS HasPhone,
+       COUNT(Email)             AS HasEmail,
+       COUNT(DISTINCT Province) AS Provinces,
+       COUNT(DISTINCT BranchID) AS Branches
+FROM dbo.Customer;</textarea></div></div></div><div class="item" data-q="2.2 จำนวนสัญญา ≠ จำนวนลูกค้า count_contract.sql select count(*)                   as contracts,
+       count(distinct customerid) as customerswithcontract
+from dbo.contract;"><div class="ih"><h3>2.2 จำนวนสัญญา ≠ จำนวนลูกค้า</h3><span class="meta">สไลด์ 108</span></div><div class="cols c1"><div class="code"><div class="bar"><span>count_contract.sql</span><button data-i="47">คัดลอก</button></div><pre id="c47"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                   <span class="k">AS</span> Contracts,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> CustomerID) <span class="k">AS</span> CustomersWithContract
+<span class="k">FROM</span> dbo.Contract;</pre><textarea hidden id="r47">SELECT COUNT(*)                   AS Contracts,
+       COUNT(DISTINCT CustomerID) AS CustomersWithContract
+FROM dbo.Contract;</textarea></div></div></div><div class="item" data-q="2.3 sum, avg, min, max: ภาพรวมยอดจัดสินเชื่อ finance_overview.sql select count(*)           as contracts,
+       sum(financeamount) as totalfinance,
+       avg(financeamount) as avgfinance,
+       min(financeamount) as minfinance,
+       max(financeamount) as maxfinance,
+       min(contractdate)  as firstcontract,
+       max(contractdate)  as lastcontract
+from dbo.contract
+where status &lt;&gt; n&#x27;cancelled&#x27;;"><div class="ih"><h3>2.3 SUM, AVG, MIN, MAX: ภาพรวมยอดจัดสินเชื่อ</h3><span class="meta">สไลด์ 110</span></div><div class="cols c1"><div class="code"><div class="bar"><span>finance_overview.sql</span><button data-i="48">คัดลอก</button></div><pre id="c48"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance,
+       <span class="k">AVG</span>(FinanceAmount) <span class="k">AS</span> AvgFinance,
+       <span class="k">MIN</span>(FinanceAmount) <span class="k">AS</span> MinFinance,
+       <span class="k">MAX</span>(FinanceAmount) <span class="k">AS</span> MaxFinance,
+       <span class="k">MIN</span>(ContractDate)  <span class="k">AS</span> FirstContract,
+       <span class="k">MAX</span>(ContractDate)  <span class="k">AS</span> LastContract
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>;</pre><textarea hidden id="r48">SELECT COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance,
+       AVG(FinanceAmount) AS AvgFinance,
+       MIN(FinanceAmount) AS MinFinance,
+       MAX(FinanceAmount) AS MaxFinance,
+       MIN(ContractDate)  AS FirstContract,
+       MAX(ContractDate)  AS LastContract
+FROM dbo.Contract
+WHERE Status &lt;&gt; N&#x27;Cancelled&#x27;;</textarea></div></div></div><div class="item" data-q="2.3 กับดัก avg ข้อ 1: คอลัมน์ int ได้ผลเป็น int avg_int.sql select avg(termmonths)                        as avgterm_int,
+       avg(termmonths * 1.0)                  as avgterm_decimal,
+       avg(cast(termmonths as decimal(10,2))) as avgterm_cast
+from dbo.contract;"><div class="ih"><h3>2.3 กับดัก AVG ข้อ 1: คอลัมน์ int ได้ผลเป็น int</h3><span class="meta">สไลด์ 112</span></div><div class="cols c1"><div class="code"><div class="bar"><span>avg_int.sql</span><button data-i="49">คัดลอก</button></div><pre id="c49"><span class="k">SELECT</span> <span class="k">AVG</span>(TermMonths)                        <span class="k">AS</span> AvgTerm_Int,
+       <span class="k">AVG</span>(TermMonths * <span class="n">1.0</span>)                  <span class="k">AS</span> AvgTerm_Decimal,
+       <span class="k">AVG</span>(<span class="k">CAST</span>(TermMonths <span class="k">AS</span> decimal(<span class="n">10</span>,<span class="n">2</span>))) <span class="k">AS</span> AvgTerm_Cast
+<span class="k">FROM</span> dbo.Contract;</pre><textarea hidden id="r49">SELECT AVG(TermMonths)                        AS AvgTerm_Int,
+       AVG(TermMonths * 1.0)                  AS AvgTerm_Decimal,
+       AVG(CAST(TermMonths AS decimal(10,2))) AS AvgTerm_Cast
+FROM dbo.Contract;</textarea></div></div></div><div class="item" data-q="2.3 กับดัก avg ข้อ 2: avg ข้ามค่า null avg_null.sql select count(*)                as allrows,
+       count(score)            as nonnullrows,
+       avg(score)              as avg_ignorenull,
+       avg(coalesce(score, 0)) as avg_nullaszero
+from (values (100), (null), (200)) as t(score);"><div class="ih"><h3>2.3 กับดัก AVG ข้อ 2: AVG ข้ามค่า NULL</h3><span class="meta">สไลด์ 114</span></div><div class="cols c1"><div class="code"><div class="bar"><span>avg_null.sql</span><button data-i="50">คัดลอก</button></div><pre id="c50"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                <span class="k">AS</span> AllRows,
+       <span class="k">COUNT</span>(Score)            <span class="k">AS</span> NonNullRows,
+       <span class="k">AVG</span>(Score)              <span class="k">AS</span> Avg_IgnoreNull,
+       <span class="k">AVG</span>(<span class="k">COALESCE</span>(Score, <span class="n">0</span>)) <span class="k">AS</span> Avg_NullAsZero
+<span class="k">FROM</span> (<span class="k">VALUES</span> (<span class="n">100</span>), (<span class="k">NULL</span>), (<span class="n">200</span>)) <span class="k">AS</span> t(Score);</pre><textarea hidden id="r50">SELECT COUNT(*)                AS AllRows,
+       COUNT(Score)            AS NonNullRows,
+       AVG(Score)              AS Avg_IgnoreNull,
+       AVG(COALESCE(Score, 0)) AS Avg_NullAsZero
+FROM (VALUES (100), (NULL), (200)) AS t(Score);</textarea></div></div></div><div class="item" data-q="2.3 งานจริง: วันจ่ายช้าเฉลี่ย (ครบกำหนดก่อน 1 ธ.ค. 2026) avg_days_late.sql select count(*)        as installments,
+       count(paiddate) as paidinstallments,
+       avg(datediff(day, duedate, paiddate) * 1.0) as avgdayslate
+from dbo.payment
+where duedate &lt; &#x27;2026-12-01&#x27;;"><div class="ih"><h3>2.3 งานจริง: วันจ่ายช้าเฉลี่ย (ครบกำหนดก่อน 1 ธ.ค. 2026)</h3><span class="meta">สไลด์ 116</span></div><div class="cols c1"><div class="code"><div class="bar"><span>avg_days_late.sql</span><button data-i="51">คัดลอก</button></div><pre id="c51"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)        <span class="k">AS</span> Installments,
+       <span class="k">COUNT</span>(PaidDate) <span class="k">AS</span> PaidInstallments,
+       <span class="k">AVG</span>(<span class="k">DATEDIFF</span>(DAY, DueDate, PaidDate) * <span class="n">1.0</span>) <span class="k">AS</span> AvgDaysLate
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> DueDate &lt; <span class="s">'2026-12-01'</span>;</pre><textarea hidden id="r51">SELECT COUNT(*)        AS Installments,
+       COUNT(PaidDate) AS PaidInstallments,
+       AVG(DATEDIFF(DAY, DueDate, PaidDate) * 1.0) AS AvgDaysLate
+FROM dbo.Payment
+WHERE DueDate &lt; &#x27;2026-12-01&#x27;;</textarea></div></div></div><div class="item" data-q="2.4 group by: สรุปแยกกลุ่ม group_status.sql select status,
+       count(*)           as contracts,
+       sum(financeamount) as totalfinance
+from dbo.contract
+group by status
+order by contracts desc;"><div class="ih"><h3>2.4 GROUP BY: สรุปแยกกลุ่ม</h3><span class="meta">สไลด์ 118</span></div><div class="cols c1"><div class="code"><div class="bar"><span>group_status.sql</span><button data-i="52">คัดลอก</button></div><pre id="c52"><span class="k">SELECT</span> Status,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance
+<span class="k">FROM</span> dbo.Contract
+<span class="k">GROUP</span> <span class="k">BY</span> Status
+<span class="k">ORDER</span> <span class="k">BY</span> Contracts <span class="k">DESC</span>;</pre><textarea hidden id="r52">SELECT Status,
+       COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance
+FROM dbo.Contract
+GROUP BY Status
+ORDER BY Contracts DESC;</textarea></div></div></div><div class="item" data-q="2.4 กฎทองของ group by error_8120.sql select branchid, status, count(*) as contracts
+from dbo.contract
+group by branchid;"><div class="ih"><h3>2.4 กฎทองของ GROUP BY</h3><span class="meta">สไลด์ 120</span></div><div class="cols c1"><div class="code"><div class="bar"><span>error_8120.sql</span><button data-i="53">คัดลอก</button></div><pre id="c53"><span class="k">SELECT</span> BranchID, Status, <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Contract
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID;</pre><textarea hidden id="r53">SELECT BranchID, Status, COUNT(*) AS Contracts
+FROM dbo.Contract
+GROUP BY BranchID;</textarea></div></div></div><div class="item" data-q="2.4 แก้: ใส่ status ใน group by ด้วย group_branch_status.sql select branchid, status, count(*) as contracts
+from dbo.contract
+group by branchid, status
+order by branchid, status;"><div class="ih"><h3>2.4 แก้: ใส่ Status ใน GROUP BY ด้วย</h3><span class="meta">สไลด์ 122</span></div><div class="cols c1"><div class="code"><div class="bar"><span>group_branch_status.sql</span><button data-i="54">คัดลอก</button></div><pre id="c54"><span class="k">SELECT</span> BranchID, Status, <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Contract
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID, Status
+<span class="k">ORDER</span> <span class="k">BY</span> BranchID, Status;</pre><textarea hidden id="r54">SELECT BranchID, Status, COUNT(*) AS Contracts
+FROM dbo.Contract
+GROUP BY BranchID, Status
+ORDER BY BranchID, Status;</textarea></div></div></div><div class="item" data-q="2.5 ตัวอย่าง: สาขาที่ยอดจัดปี 2025 เกิน 270 ล้านบาท having_2025.sql select branchid,
+       count(*)           as contracts2025,
+       sum(financeamount) as finance2025
+from dbo.contract
+where contractdate &gt;= &#x27;2025-01-01&#x27;
+  and contractdate &lt;  &#x27;2026-01-01&#x27;
+  and status &lt;&gt; n&#x27;cancelled&#x27;
+group by branchid
+having sum(financeamount) &gt; 270000000
+order by finance2025 desc;"><div class="ih"><h3>2.5 ตัวอย่าง: สาขาที่ยอดจัดปี 2025 เกิน 270 ล้านบาท</h3><span class="meta">สไลด์ 125</span></div><div class="cols c1"><div class="code"><div class="bar"><span>having_2025.sql</span><button data-i="55">คัดลอก</button></div><pre id="c55"><span class="k">SELECT</span> BranchID,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts2025,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> Finance2025
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2025-01-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2026-01-01'</span>
+  <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID
+<span class="k">HAVING</span> <span class="k">SUM</span>(FinanceAmount) &gt; <span class="n">270000000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> Finance2025 <span class="k">DESC</span>;</pre><textarea hidden id="r55">SELECT BranchID,
+       COUNT(*)           AS Contracts2025,
+       SUM(FinanceAmount) AS Finance2025
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2025-01-01&#x27;
+  AND ContractDate &lt;  &#x27;2026-01-01&#x27;
+  AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+GROUP BY BranchID
+HAVING SUM(FinanceAmount) &gt; 270000000
+ORDER BY Finance2025 DESC;</textarea></div></div></div><div class="item" data-q="2.5 กับดัก: ใช้ aggregate ใน where error_147.sql -- ตั้งใจให้ error
+select branchid, count(*) as contracts
+from dbo.contract
+where count(*) &gt; 10000
+group by branchid;"><div class="ih"><h3>2.5 กับดัก: ใช้ Aggregate ใน WHERE</h3><span class="meta">สไลด์ 127</span></div><div class="cols c1"><div class="code"><div class="bar"><span>error_147.sql</span><button data-i="56">คัดลอก</button></div><pre id="c56"><span class="c">-- ตั้งใจให้ Error</span>
+<span class="k">SELECT</span> BranchID, <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> <span class="k">COUNT</span>(*) &gt; <span class="n">10000</span>
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID;</pre><textarea hidden id="r56">-- ตั้งใจให้ Error
+SELECT BranchID, COUNT(*) AS Contracts
+FROM dbo.Contract
+WHERE COUNT(*) &gt; 10000
+GROUP BY BranchID;</textarea></div></div></div><div class="item" data-q="2.6 ฟังก์ชันวันที่ (1/2): ลองกับ 31 ม.ค. 2026 date_functions.sql select d                                   as thedate,
+       year(d)                             as y,
+       month(d)                            as m,
+       day(d)                              as d,
+       datepart(quarter, d)                as q,
+       dateadd(day, 30, d)                 as plus30days,
+       dateadd(month, 1, d)                as plus1month,
+       dateadd(month, -3, d)               as minus3months,
+       datefromparts(year(d), month(d), 1) as monthstart,
+       eomonth(d)                          as monthend
+from (values (cast(&#x27;2026-01-31&#x27; as date))) as t(d);"><div class="ih"><h3>2.6 ฟังก์ชันวันที่ (1/2): ลองกับ 31 ม.ค. 2026</h3><span class="meta">สไลด์ 129</span></div><div class="cols c1"><div class="code"><div class="bar"><span>date_functions.sql</span><button data-i="57">คัดลอก</button></div><pre id="c57"><span class="k">SELECT</span> d                                   <span class="k">AS</span> TheDate,
+       <span class="k">YEAR</span>(d)                             <span class="k">AS</span> Y,
+       <span class="k">MONTH</span>(d)                            <span class="k">AS</span> M,
+       DAY(d)                              <span class="k">AS</span> D,
+       DATEPART(QUARTER, d)                <span class="k">AS</span> Q,
+       <span class="k">DATEADD</span>(DAY, <span class="n">30</span>, d)                 <span class="k">AS</span> Plus30Days,
+       <span class="k">DATEADD</span>(<span class="k">MONTH</span>, <span class="n">1</span>, d)                <span class="k">AS</span> Plus1Month,
+       <span class="k">DATEADD</span>(<span class="k">MONTH</span>, -<span class="n">3</span>, d)               <span class="k">AS</span> Minus3Months,
+       <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(d), <span class="k">MONTH</span>(d), <span class="n">1</span>) <span class="k">AS</span> MonthStart,
+       <span class="k">EOMONTH</span>(d)                          <span class="k">AS</span> MonthEnd
+<span class="k">FROM</span> (<span class="k">VALUES</span> (<span class="k">CAST</span>(<span class="s">'2026-01-31'</span> <span class="k">AS</span> date))) <span class="k">AS</span> t(d);</pre><textarea hidden id="r57">SELECT d                                   AS TheDate,
+       YEAR(d)                             AS Y,
+       MONTH(d)                            AS M,
+       DAY(d)                              AS D,
+       DATEPART(QUARTER, d)                AS Q,
+       DATEADD(DAY, 30, d)                 AS Plus30Days,
+       DATEADD(MONTH, 1, d)                AS Plus1Month,
+       DATEADD(MONTH, -3, d)               AS Minus3Months,
+       DATEFROMPARTS(YEAR(d), MONTH(d), 1) AS MonthStart,
+       EOMONTH(d)                          AS MonthEnd
+FROM (VALUES (CAST(&#x27;2026-01-31&#x27; AS date))) AS t(d);</textarea></div></div></div><div class="item" data-q="2.6 ยอดจัดรายเดือนปี 2026 ด้วย datefromparts monthly_2026.sql select datefromparts(year(contractdate), month(contractdate), 1) as monthstart,
+       count(*)           as contracts,
+       sum(financeamount) as totalfinance
+from dbo.contract
+where contractdate &gt;= &#x27;2026-01-01&#x27;
+  and status &lt;&gt; n&#x27;cancelled&#x27;
+group by datefromparts(year(contractdate), month(contractdate), 1)
+order by monthstart;"><div class="ih"><h3>2.6 ยอดจัดรายเดือนปี 2026 ด้วย DATEFROMPARTS</h3><span class="meta">สไลด์ 132</span></div><div class="cols c1"><div class="code"><div class="bar"><span>monthly_2026.sql</span><button data-i="58">คัดลอก</button></div><pre id="c58"><span class="k">SELECT</span> <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(ContractDate), <span class="k">MONTH</span>(ContractDate), <span class="n">1</span>) <span class="k">AS</span> MonthStart,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2026-01-01'</span>
+  <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(ContractDate), <span class="k">MONTH</span>(ContractDate), <span class="n">1</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> MonthStart;</pre><textarea hidden id="r58">SELECT DATEFROMPARTS(YEAR(ContractDate), MONTH(ContractDate), 1) AS MonthStart,
+       COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2026-01-01&#x27;
+  AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+GROUP BY DATEFROMPARTS(YEAR(ContractDate), MONTH(ContractDate), 1)
+ORDER BY MonthStart;</textarea></div></div></div><div class="item" data-q="2.6 ยอดจัด 3 เดือนล่าสุดด้วย dateadd last_3_months.sql declare @today date = &#x27;2026-12-01&#x27;;
+select count(*)           as contracts,
+       sum(financeamount) as totalfinance
+from dbo.contract
+where contractdate &gt;= dateadd(month, -3, @today)
+  and contractdate &lt;  @today
+  and status &lt;&gt; n&#x27;cancelled&#x27;;"><div class="ih"><h3>2.6 ยอดจัด 3 เดือนล่าสุดด้วย DATEADD</h3><span class="meta">สไลด์ 134</span></div><div class="cols c1"><div class="code"><div class="bar"><span>last_3_months.sql</span><button data-i="59">คัดลอก</button></div><pre id="c59"><span class="k">DECLARE</span> @Today date = <span class="s">'2026-12-01'</span>;
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="k">DATEADD</span>(<span class="k">MONTH</span>, -<span class="n">3</span>, @Today)
+  <span class="k">AND</span> ContractDate &lt;  @Today
+  <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>;</pre><textarea hidden id="r59">DECLARE @Today date = &#x27;2026-12-01&#x27;;
+SELECT COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance
+FROM dbo.Contract
+WHERE ContractDate &gt;= DATEADD(MONTH, -3, @Today)
+  AND ContractDate &lt;  @Today
+  AND Status &lt;&gt; N&#x27;Cancelled&#x27;;</textarea></div></div></div><div class="item" data-q="2.7 ฟังก์ชันข้อความ: ส่องชื่อที่มีช่องว่างท้าย trailing_space.sql select top (5)
+       customercode,
+       concat(n&#x27;[&#x27;, fullname, n&#x27;]&#x27;)       as rawname,
+       len(fullname)                      as lenchars,
+       datalength(fullname)               as bytes,
+       concat(n&#x27;[&#x27;, trim(fullname), n&#x27;]&#x27;) as trimmedname,
+       concat(customercode, n&#x27; - &#x27;, trim(fullname)) as displayname
+from dbo.customer
+where fullname like n&#x27;% &#x27;
+order by customerid;"><div class="ih"><h3>2.7 ฟังก์ชันข้อความ: ส่องชื่อที่มีช่องว่างท้าย</h3><span class="meta">สไลด์ 136</span></div><div class="cols c1"><div class="code"><div class="bar"><span>trailing_space.sql</span><button data-i="60">คัดลอก</button></div><pre id="c60"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>)
+       CustomerCode,
+       <span class="k">CONCAT</span>(<span class="s">N'['</span>, FullName, <span class="s">N']'</span>)       <span class="k">AS</span> RawName,
+       <span class="k">LEN</span>(FullName)                      <span class="k">AS</span> LenChars,
+       DATALENGTH(FullName)               <span class="k">AS</span> Bytes,
+       <span class="k">CONCAT</span>(<span class="s">N'['</span>, <span class="k">TRIM</span>(FullName), <span class="s">N']'</span>) <span class="k">AS</span> TrimmedName,
+       <span class="k">CONCAT</span>(CustomerCode, <span class="s">N' - '</span>, <span class="k">TRIM</span>(FullName)) <span class="k">AS</span> DisplayName
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> FullName <span class="k">LIKE</span> <span class="s">N'% '</span>
+<span class="k">ORDER</span> <span class="k">BY</span> CustomerID;</pre><textarea hidden id="r60">SELECT TOP (5)
+       CustomerCode,
+       CONCAT(N&#x27;[&#x27;, FullName, N&#x27;]&#x27;)       AS RawName,
+       LEN(FullName)                      AS LenChars,
+       DATALENGTH(FullName)               AS Bytes,
+       CONCAT(N&#x27;[&#x27;, TRIM(FullName), N&#x27;]&#x27;) AS TrimmedName,
+       CONCAT(CustomerCode, N&#x27; - &#x27;, TRIM(FullName)) AS DisplayName
+FROM dbo.Customer
+WHERE FullName LIKE N&#x27;% &#x27;
+ORDER BY CustomerID;</textarea></div></div></div><div class="item" data-q="2.7 ทำไมช่องว่างท้ายถึงหลอกตา compare_space.sql select case when n&#x27;สมหญิง &#x27; = n&#x27;สมหญิง&#x27;
+            then n&#x27;เท่ากัน&#x27; else n&#x27;ไม่เท่ากัน&#x27; end as compareresult,
+       len(n&#x27;สมหญิง &#x27;)        as lenchars,
+       datalength(n&#x27;สมหญิง &#x27;) as bytes;"><div class="ih"><h3>2.7 ทำไมช่องว่างท้ายถึงหลอกตา</h3><span class="meta">สไลด์ 139</span></div><div class="cols c1"><div class="code"><div class="bar"><span>compare_space.sql</span><button data-i="61">คัดลอก</button></div><pre id="c61"><span class="k">SELECT</span> <span class="k">CASE</span> <span class="k">WHEN</span> <span class="s">N'สมหญิง '</span> = <span class="s">N'สมหญิง'</span>
+            <span class="k">THEN</span> <span class="s">N'เท่ากัน'</span> <span class="k">ELSE</span> <span class="s">N'ไม่เท่ากัน'</span> <span class="k">END</span> <span class="k">AS</span> CompareResult,
+       <span class="k">LEN</span>(<span class="s">N'สมหญิง '</span>)        <span class="k">AS</span> LenChars,
+       DATALENGTH(<span class="s">N'สมหญิง '</span>) <span class="k">AS</span> Bytes;</pre><textarea hidden id="r61">SELECT CASE WHEN N&#x27;สมหญิง &#x27; = N&#x27;สมหญิง&#x27;
+            THEN N&#x27;เท่ากัน&#x27; ELSE N&#x27;ไม่เท่ากัน&#x27; END AS CompareResult,
+       LEN(N&#x27;สมหญิง &#x27;)        AS LenChars,
+       DATALENGTH(N&#x27;สมหญิง &#x27;) AS Bytes;</textarea></div></div></div><div class="item" data-q="2.7 left: แยกส่วนของรหัส และ group by ด้วยผลฟังก์ชัน left.sql select top (3) contractno,
+  left(contractno, 2) as doctype,
+  substring(contractno, 3, 6)
+    as datepart_yymmdd,
+  right(contractno, 6) as runningno
+from dbo.contract
+order by contractid; select left(phone, 3) as phoneprefix,
+       count(*)       as customers
+from dbo.customer
+group by left(phone, 3)
+order by customers desc;"><div class="ih"><h3>2.7 LEFT: แยกส่วนของรหัส และ GROUP BY ด้วยผลฟังก์ชัน</h3><span class="meta">สไลด์ 141</span></div><div class="cols c2"><div class="code"><div class="bar"><span>left.sql (1)</span><button data-i="62">คัดลอก</button></div><pre id="c62"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">3</span>) ContractNo,
+  <span class="k">LEFT</span>(ContractNo, <span class="n">2</span>) <span class="k">AS</span> DocType,
+  <span class="k">SUBSTRING</span>(ContractNo, <span class="n">3</span>, <span class="n">6</span>)
+    <span class="k">AS</span> DatePart_yyMMdd,
+  <span class="k">RIGHT</span>(ContractNo, <span class="n">6</span>) <span class="k">AS</span> RunningNo
+<span class="k">FROM</span> dbo.Contract
+<span class="k">ORDER</span> <span class="k">BY</span> ContractID;</pre><textarea hidden id="r62">SELECT TOP (3) ContractNo,
+  LEFT(ContractNo, 2) AS DocType,
+  SUBSTRING(ContractNo, 3, 6)
+    AS DatePart_yyMMdd,
+  RIGHT(ContractNo, 6) AS RunningNo
+FROM dbo.Contract
+ORDER BY ContractID;</textarea></div><div class="code"><div class="bar"><span>left.sql (2)</span><button data-i="63">คัดลอก</button></div><pre id="c63"><span class="k">SELECT</span> <span class="k">LEFT</span>(Phone, <span class="n">3</span>) <span class="k">AS</span> PhonePrefix,
+       <span class="k">COUNT</span>(*)       <span class="k">AS</span> Customers
+<span class="k">FROM</span> dbo.Customer
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">LEFT</span>(Phone, <span class="n">3</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> Customers <span class="k">DESC</span>;</pre><textarea hidden id="r63">SELECT LEFT(Phone, 3) AS PhonePrefix,
+       COUNT(*)       AS Customers
+FROM dbo.Customer
+GROUP BY LEFT(Phone, 3)
+ORDER BY Customers DESC;</textarea></div></div></div><div class="item" data-q="2.8 case when: จัดกลุ่มช่วงยอดจัดสินเชื่อ finance_band.sql select case
+         when financeamount &lt;  40000  then n&#x27;1) ต่ำกว่า 40,000&#x27;
+         when financeamount &lt; 200000  then n&#x27;2) 40,000 - 199,999&#x27;
+         when financeamount &lt; 500000  then n&#x27;3) 200,000 - 499,999&#x27;
+         else                              n&#x27;4) 500,000 ขึ้นไป&#x27;
+       end                as financeband,
+       count(*)           as contracts,
+       sum(financeamount) as totalfinance
+from dbo.contract
+where status &lt;&gt; n&#x27;cancelled&#x27;
+group by case
+         when financeamount &lt;  40000  then n&#x27;1) ต่ำกว่า 40,000&#x27;
+         when financeamount &lt; 200000  then n&#x27;2) 40,000 - 199,999&#x27;
+         when financeamount &lt; 500000  then n&#x27;3) 200,000 - 499,999&#x27;
+         else                              n&#x27;4) 500,000 ขึ้นไป&#x27;
+       end
+order by financeband;"><div class="ih"><h3>2.8 CASE WHEN: จัดกลุ่มช่วงยอดจัดสินเชื่อ</h3><span class="meta">สไลด์ 143</span></div><div class="cols c1"><div class="code"><div class="bar"><span>finance_band.sql</span><button data-i="64">คัดลอก</button></div><pre id="c64"><span class="k">SELECT</span> <span class="k">CASE</span>
+         <span class="k">WHEN</span> FinanceAmount &lt;  <span class="n">40000</span>  <span class="k">THEN</span> <span class="s">N'1) ต่ำกว่า 40,000'</span>
+         <span class="k">WHEN</span> FinanceAmount &lt; <span class="n">200000</span>  <span class="k">THEN</span> <span class="s">N'2) 40,000 - 199,999'</span>
+         <span class="k">WHEN</span> FinanceAmount &lt; <span class="n">500000</span>  <span class="k">THEN</span> <span class="s">N'3) 200,000 - 499,999'</span>
+         <span class="k">ELSE</span>                              <span class="s">N'4) 500,000 ขึ้นไป'</span>
+       <span class="k">END</span>                <span class="k">AS</span> FinanceBand,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">CASE</span>
+         <span class="k">WHEN</span> FinanceAmount &lt;  <span class="n">40000</span>  <span class="k">THEN</span> <span class="s">N'1) ต่ำกว่า 40,000'</span>
+         <span class="k">WHEN</span> FinanceAmount &lt; <span class="n">200000</span>  <span class="k">THEN</span> <span class="s">N'2) 40,000 - 199,999'</span>
+         <span class="k">WHEN</span> FinanceAmount &lt; <span class="n">500000</span>  <span class="k">THEN</span> <span class="s">N'3) 200,000 - 499,999'</span>
+         <span class="k">ELSE</span>                              <span class="s">N'4) 500,000 ขึ้นไป'</span>
+       <span class="k">END</span>
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceBand;</pre><textarea hidden id="r64">SELECT CASE
+         WHEN FinanceAmount &lt;  40000  THEN N&#x27;1) ต่ำกว่า 40,000&#x27;
+         WHEN FinanceAmount &lt; 200000  THEN N&#x27;2) 40,000 - 199,999&#x27;
+         WHEN FinanceAmount &lt; 500000  THEN N&#x27;3) 200,000 - 499,999&#x27;
+         ELSE                              N&#x27;4) 500,000 ขึ้นไป&#x27;
+       END                AS FinanceBand,
+       COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance
+FROM dbo.Contract
+WHERE Status &lt;&gt; N&#x27;Cancelled&#x27;
+GROUP BY CASE
+         WHEN FinanceAmount &lt;  40000  THEN N&#x27;1) ต่ำกว่า 40,000&#x27;
+         WHEN FinanceAmount &lt; 200000  THEN N&#x27;2) 40,000 - 199,999&#x27;
+         WHEN FinanceAmount &lt; 500000  THEN N&#x27;3) 200,000 - 499,999&#x27;
+         ELSE                              N&#x27;4) 500,000 ขึ้นไป&#x27;
+       END
+ORDER BY FinanceBand;</textarea></div></div></div><div class="item" data-q="2.8 case when: สถานะการชำระแต่ละงวด ณ 1 ธ.ค. 2026 pay_status.sql select case
+         when paiddate is not null and paiddate &lt;= duedate
+              then n&#x27;จ่ายตรงเวลา&#x27;
+         when paiddate is not null    then n&#x27;จ่ายช้า&#x27;
+         when duedate &gt;= &#x27;2026-12-01&#x27; then n&#x27;ยังไม่ถึงกำหนด&#x27;
+         else                              n&#x27;ค้างชำระ&#x27;
+       end      as paystatus,
+       count(*) as installments
+from dbo.payment
+group by case
+         when paiddate is not null and paiddate &lt;= duedate
+              then n&#x27;จ่ายตรงเวลา&#x27;
+         when paiddate is not null    then n&#x27;จ่ายช้า&#x27;
+         when duedate &gt;= &#x27;2026-12-01&#x27; then n&#x27;ยังไม่ถึงกำหนด&#x27;
+         else                              n&#x27;ค้างชำระ&#x27;
+       end
+order by installments desc;"><div class="ih"><h3>2.8 CASE WHEN: สถานะการชำระแต่ละงวด ณ 1 ธ.ค. 2026</h3><span class="meta">สไลด์ 146</span></div><div class="cols c1"><div class="code"><div class="bar"><span>pay_status.sql</span><button data-i="65">คัดลอก</button></div><pre id="c65"><span class="k">SELECT</span> <span class="k">CASE</span>
+         <span class="k">WHEN</span> PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">AND</span> PaidDate &lt;= DueDate
+              <span class="k">THEN</span> <span class="s">N'จ่ายตรงเวลา'</span>
+         <span class="k">WHEN</span> PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>    <span class="k">THEN</span> <span class="s">N'จ่ายช้า'</span>
+         <span class="k">WHEN</span> DueDate &gt;= <span class="s">'2026-12-01'</span> <span class="k">THEN</span> <span class="s">N'ยังไม่ถึงกำหนด'</span>
+         <span class="k">ELSE</span>                              <span class="s">N'ค้างชำระ'</span>
+       <span class="k">END</span>      <span class="k">AS</span> PayStatus,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> Installments
+<span class="k">FROM</span> dbo.Payment
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">CASE</span>
+         <span class="k">WHEN</span> PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">AND</span> PaidDate &lt;= DueDate
+              <span class="k">THEN</span> <span class="s">N'จ่ายตรงเวลา'</span>
+         <span class="k">WHEN</span> PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>    <span class="k">THEN</span> <span class="s">N'จ่ายช้า'</span>
+         <span class="k">WHEN</span> DueDate &gt;= <span class="s">'2026-12-01'</span> <span class="k">THEN</span> <span class="s">N'ยังไม่ถึงกำหนด'</span>
+         <span class="k">ELSE</span>                              <span class="s">N'ค้างชำระ'</span>
+       <span class="k">END</span>
+<span class="k">ORDER</span> <span class="k">BY</span> Installments <span class="k">DESC</span>;</pre><textarea hidden id="r65">SELECT CASE
+         WHEN PaidDate IS NOT NULL AND PaidDate &lt;= DueDate
+              THEN N&#x27;จ่ายตรงเวลา&#x27;
+         WHEN PaidDate IS NOT NULL    THEN N&#x27;จ่ายช้า&#x27;
+         WHEN DueDate &gt;= &#x27;2026-12-01&#x27; THEN N&#x27;ยังไม่ถึงกำหนด&#x27;
+         ELSE                              N&#x27;ค้างชำระ&#x27;
+       END      AS PayStatus,
+       COUNT(*) AS Installments
+FROM dbo.Payment
+GROUP BY CASE
+         WHEN PaidDate IS NOT NULL AND PaidDate &lt;= DueDate
+              THEN N&#x27;จ่ายตรงเวลา&#x27;
+         WHEN PaidDate IS NOT NULL    THEN N&#x27;จ่ายช้า&#x27;
+         WHEN DueDate &gt;= &#x27;2026-12-01&#x27; THEN N&#x27;ยังไม่ถึงกำหนด&#x27;
+         ELSE                              N&#x27;ค้างชำระ&#x27;
+       END
+ORDER BY Installments DESC;</textarea></div></div></div><div class="item" data-q="เฉลย: ยอดจัดรายเดือนแยกสาขา ปี 2026 lab1.sql select branchid,
+       datefromparts(year(contractdate), month(contractdate), 1) as monthstart,
+       count(*)           as contracts,
+       sum(financeamount) as totalfinance
+from dbo.contract
+where contractdate &gt;= &#x27;2026-01-01&#x27;
+  and contractdate &lt;  &#x27;2027-01-01&#x27;
+  and status &lt;&gt; n&#x27;cancelled&#x27;
+group by branchid, datefromparts(year(contractdate), month(contractdate), 1)
+order by branchid, monthstart;"><div class="ih"><h3>เฉลย: ยอดจัดรายเดือนแยกสาขา ปี 2026</h3><span class="meta">สไลด์ 151</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab1.sql</span><button data-i="66">คัดลอก</button></div><pre id="c66"><span class="k">SELECT</span> BranchID,
+       <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(ContractDate), <span class="k">MONTH</span>(ContractDate), <span class="n">1</span>) <span class="k">AS</span> MonthStart,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> TotalFinance
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2026-01-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2027-01-01'</span>
+  <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID, <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(ContractDate), <span class="k">MONTH</span>(ContractDate), <span class="n">1</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> BranchID, MonthStart;</pre><textarea hidden id="r66">SELECT BranchID,
+       DATEFROMPARTS(YEAR(ContractDate), MONTH(ContractDate), 1) AS MonthStart,
+       COUNT(*)           AS Contracts,
+       SUM(FinanceAmount) AS TotalFinance
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2026-01-01&#x27;
+  AND ContractDate &lt;  &#x27;2027-01-01&#x27;
+  AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+GROUP BY BranchID, DATEFROMPARTS(YEAR(ContractDate), MONTH(ContractDate), 1)
+ORDER BY BranchID, MonthStart;</textarea></div></div></div><div class="item" data-q="เฉลย: อัตราจ่ายช้าตามช่องทางชำระ lab3.sql select paymentchannel,
+       count(*) as paidinstallments,
+       sum(case when paiddate &gt; duedate then 1 else 0 end) as lateinstallments,
+       cast(100.0 * sum(case when paiddate &gt; duedate then 1 else 0 end)
+            / count(*) as decimal(5,2)) as lateratepct
+from dbo.payment
+where paiddate is not null
+group by paymentchannel
+order by lateratepct desc;"><div class="ih"><h3>เฉลย: อัตราจ่ายช้าตามช่องทางชำระ</h3><span class="meta">สไลด์ 154</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab3.sql</span><button data-i="67">คัดลอก</button></div><pre id="c67"><span class="k">SELECT</span> PaymentChannel,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> PaidInstallments,
+       <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> PaidDate &gt; DueDate <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> LateInstallments,
+       <span class="k">CAST</span>(<span class="n">100.0</span> * <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> PaidDate &gt; DueDate <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>)
+            / <span class="k">COUNT</span>(*) <span class="k">AS</span> decimal(<span class="n">5</span>,<span class="n">2</span>)) <span class="k">AS</span> LateRatePct
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> PaidDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="k">GROUP</span> <span class="k">BY</span> PaymentChannel
+<span class="k">ORDER</span> <span class="k">BY</span> LateRatePct <span class="k">DESC</span>;</pre><textarea hidden id="r67">SELECT PaymentChannel,
+       COUNT(*) AS PaidInstallments,
+       SUM(CASE WHEN PaidDate &gt; DueDate THEN 1 ELSE 0 END) AS LateInstallments,
+       CAST(100.0 * SUM(CASE WHEN PaidDate &gt; DueDate THEN 1 ELSE 0 END)
+            / COUNT(*) AS decimal(5,2)) AS LateRatePct
+FROM dbo.Payment
+WHERE PaidDate IS NOT NULL
+GROUP BY PaymentChannel
+ORDER BY LateRatePct DESC;</textarea></div></div></div></section><section id="s4"><h2>Module 3 · เชื่อมตารางด้วย JOIN</h2><div class="item" data-q="3.1 sp_help: ดู key เร็วที่สุด sp_help.sql exec sp_help &#x27;dbo.contract&#x27;;"><div class="ih"><h3>3.1 sp_help: ดู Key เร็วที่สุด</h3><span class="meta">สไลด์ 165</span></div><div class="cols c1"><div class="code"><div class="bar"><span>sp_help.sql</span><button data-i="68">คัดลอก</button></div><pre id="c68"><span class="k">EXEC</span> sp_help <span class="s">'dbo.Contract'</span>;</pre><textarea hidden id="r68">EXEC sp_help &#x27;dbo.Contract&#x27;;</textarea></div></div></div><div class="item" data-q="3.2 granularity: 1 แถวคืออะไร granularity.sql select count(*)                   as paymentrows,
+       count(distinct contractid) as contracts
+from dbo.payment;"><div class="ih"><h3>3.2 Granularity: 1 แถวคืออะไร</h3><span class="meta">สไลด์ 167</span></div><div class="cols c1"><div class="code"><div class="bar"><span>granularity.sql</span><button data-i="69">คัดลอก</button></div><pre id="c69"><span class="k">SELECT</span> <span class="k">COUNT</span>(*)                   <span class="k">AS</span> PaymentRows,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> ContractID) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Payment;</pre><textarea hidden id="r69">SELECT COUNT(*)                   AS PaymentRows,
+       COUNT(DISTINCT ContractID) AS Contracts
+FROM dbo.Payment;</textarea></div></div></div></section><section id="s5"><h2>Module 3 · INNER JOIN vs LEFT JOIN</h2><div class="item" data-q="3.3 join แรก: สัญญา + ชื่อลูกค้า first_join.sql select top (5)
+       ct.contractno, ct.contractdate, cu.customercode, cu.fullname,
+       ct.financeamount
+from dbo.contract as ct
+inner join dbo.customer as cu
+        on cu.customerid = ct.customerid
+order by ct.contractid;"><div class="ih"><h3>3.3 JOIN แรก: สัญญา + ชื่อลูกค้า</h3><span class="meta">สไลด์ 171</span></div><div class="cols c1"><div class="code"><div class="bar"><span>first_join.sql</span><button data-i="70">คัดลอก</button></div><pre id="c70"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>)
+       ct.ContractNo, ct.ContractDate, cu.CustomerCode, cu.FullName,
+       ct.FinanceAmount
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Customer <span class="k">AS</span> cu
+        <span class="k">ON</span> cu.CustomerID = ct.CustomerID
+<span class="k">ORDER</span> <span class="k">BY</span> ct.ContractID;</pre><textarea hidden id="r70">SELECT TOP (5)
+       ct.ContractNo, ct.ContractDate, cu.CustomerCode, cu.FullName,
+       ct.FinanceAmount
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Customer AS cu
+        ON cu.CustomerID = ct.CustomerID
+ORDER BY ct.ContractID;</textarea></div></div></div><div class="item" data-q="3.3 เห็นภาพความต่าง: ลูกค้า 3 คน inner_vs_left.sql -- inner join
+select cu.customercode, cu.fullname,
+       ct.contractno, ct.status
+from dbo.customer as cu
+inner join dbo.contract as ct
+  on ct.customerid = cu.customerid
+where cu.customerid in (1, 2, 7)
+order by cu.customercode, ct.contractno; -- left join
+select cu.customercode, cu.fullname,
+       ct.contractno, ct.status
+from dbo.customer as cu
+left join dbo.contract as ct
+  on ct.customerid = cu.customerid
+where cu.customerid in (1, 2, 7)
+order by cu.customercode, ct.contractno;"><div class="ih"><h3>3.3 เห็นภาพความต่าง: ลูกค้า 3 คน</h3><span class="meta">สไลด์ 173</span></div><div class="cols c2"><div class="code"><div class="bar"><span>inner_vs_left.sql (1)</span><button data-i="71">คัดลอก</button></div><pre id="c71"><span class="c">-- INNER JOIN</span>
+<span class="k">SELECT</span> cu.CustomerCode, cu.FullName,
+       ct.ContractNo, ct.Status
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct
+  <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+<span class="k">WHERE</span> cu.CustomerID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> cu.CustomerCode, ct.ContractNo;</pre><textarea hidden id="r71">-- INNER JOIN
+SELECT cu.CustomerCode, cu.FullName,
+       ct.ContractNo, ct.Status
+FROM dbo.Customer AS cu
+INNER JOIN dbo.Contract AS ct
+  ON ct.CustomerID = cu.CustomerID
+WHERE cu.CustomerID IN (1, 2, 7)
+ORDER BY cu.CustomerCode, ct.ContractNo;</textarea></div><div class="code"><div class="bar"><span>inner_vs_left.sql (2)</span><button data-i="72">คัดลอก</button></div><pre id="c72"><span class="c">-- LEFT JOIN</span>
+<span class="k">SELECT</span> cu.CustomerCode, cu.FullName,
+       ct.ContractNo, ct.Status
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct
+  <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+<span class="k">WHERE</span> cu.CustomerID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> cu.CustomerCode, ct.ContractNo;</pre><textarea hidden id="r72">-- LEFT JOIN
+SELECT cu.CustomerCode, cu.FullName,
+       ct.ContractNo, ct.Status
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct
+  ON ct.CustomerID = cu.CustomerID
+WHERE cu.CustomerID IN (1, 2, 7)
+ORDER BY cu.CustomerCode, ct.ContractNo;</textarea></div></div></div><div class="item" data-q="3.3 นับให้เห็นทั้งฐานข้อมูล count_join.sql select count(*) as customerrows from dbo.customer;
+
+select count(*) as joinrows, count(distinct cu.customerid) as customers
+from dbo.customer as cu
+inner join dbo.contract as ct on ct.customerid = cu.customerid;
+-- รันซ้ำโดยเปลี่ยน inner เป็น left"><div class="ih"><h3>3.3 นับให้เห็นทั้งฐานข้อมูล</h3><span class="meta">สไลด์ 176</span></div><div class="cols c1"><div class="code"><div class="bar"><span>count_join.sql</span><button data-i="73">คัดลอก</button></div><pre id="c73"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomerRows <span class="k">FROM</span> dbo.Customer;
+
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> JoinRows, <span class="k">COUNT</span>(<span class="k">DISTINCT</span> cu.CustomerID) <span class="k">AS</span> Customers
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.CustomerID = cu.CustomerID;
+<span class="c">-- รันซ้ำโดยเปลี่ยน INNER เป็น LEFT</span></pre><textarea hidden id="r73">SELECT COUNT(*) AS CustomerRows FROM dbo.Customer;
+
+SELECT COUNT(*) AS JoinRows, COUNT(DISTINCT cu.CustomerID) AS Customers
+FROM dbo.Customer AS cu
+INNER JOIN dbo.Contract AS ct ON ct.CustomerID = cu.CustomerID;
+-- รันซ้ำโดยเปลี่ยน INNER เป็น LEFT</textarea></div></div></div><div class="item" data-q="3.4 หาลูกค้าที่ไม่มีสัญญา (anti join) anti_join.sql select count(*) as customerswithoutcontract
+from dbo.customer as cu
+left join dbo.contract as ct on ct.customerid = cu.customerid
+where ct.contractid is null;"><div class="ih"><h3>3.4 หาลูกค้าที่ไม่มีสัญญา (anti join)</h3><span class="meta">สไลด์ 178</span></div><div class="cols c1"><div class="code"><div class="bar"><span>anti_join.sql</span><button data-i="74">คัดลอก</button></div><pre id="c74"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomersWithoutContract
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+<span class="k">WHERE</span> ct.ContractID <span class="k">IS</span> <span class="k">NULL</span>;</pre><textarea hidden id="r74">SELECT COUNT(*) AS CustomersWithoutContract
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct ON ct.CustomerID = cu.CustomerID
+WHERE ct.ContractID IS NULL;</textarea></div></div></div></section><section id="s6"><h2>Module 3 · กับดักของ JOIN</h2><div class="item" data-q="3.5 กับดักที่ 1: ข้อมูลหายจาก inner join trap1.sql -- ผิด: inner join
+select ct.status,
+  count(distinct ct.contractid) as contracts
+from dbo.contract as ct
+inner join dbo.payment as p
+  on p.contractid = ct.contractid
+group by ct.status
+order by ct.status; -- ถูก: left join
+select ct.status,
+  count(distinct ct.contractid) as contracts
+from dbo.contract as ct
+left join dbo.payment as p
+  on p.contractid = ct.contractid
+group by ct.status
+order by ct.status;"><div class="ih"><h3>3.5 กับดักที่ 1: ข้อมูลหายจาก INNER JOIN</h3><span class="meta">สไลด์ 181</span></div><div class="cols c2"><div class="code"><div class="bar"><span>trap1.sql (1)</span><button data-i="75">คัดลอก</button></div><pre id="c75"><span class="c">-- ผิด: INNER JOIN</span>
+<span class="k">SELECT</span> ct.Status,
+  <span class="k">COUNT</span>(<span class="k">DISTINCT</span> ct.ContractID) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Payment <span class="k">AS</span> p
+  <span class="k">ON</span> p.ContractID = ct.ContractID
+<span class="k">GROUP</span> <span class="k">BY</span> ct.Status
+<span class="k">ORDER</span> <span class="k">BY</span> ct.Status;</pre><textarea hidden id="r75">-- ผิด: INNER JOIN
+SELECT ct.Status,
+  COUNT(DISTINCT ct.ContractID) AS Contracts
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Payment AS p
+  ON p.ContractID = ct.ContractID
+GROUP BY ct.Status
+ORDER BY ct.Status;</textarea></div><div class="code"><div class="bar"><span>trap1.sql (2)</span><button data-i="76">คัดลอก</button></div><pre id="c76"><span class="c">-- ถูก: LEFT JOIN</span>
+<span class="k">SELECT</span> ct.Status,
+  <span class="k">COUNT</span>(<span class="k">DISTINCT</span> ct.ContractID) <span class="k">AS</span> Contracts
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Payment <span class="k">AS</span> p
+  <span class="k">ON</span> p.ContractID = ct.ContractID
+<span class="k">GROUP</span> <span class="k">BY</span> ct.Status
+<span class="k">ORDER</span> <span class="k">BY</span> ct.Status;</pre><textarea hidden id="r76">-- ถูก: LEFT JOIN
+SELECT ct.Status,
+  COUNT(DISTINCT ct.ContractID) AS Contracts
+FROM dbo.Contract AS ct
+LEFT JOIN dbo.Payment AS p
+  ON p.ContractID = ct.ContractID
+GROUP BY ct.Status
+ORDER BY ct.Status;</textarea></div></div></div><div class="item" data-q="3.5 ตัวเลขอ้างอิงที่ต้องมีทุกครั้ง reference.sql select count(*) as contracts, sum(financeamount) as financeamount
+from dbo.contract;"><div class="ih"><h3>3.5 ตัวเลขอ้างอิงที่ต้องมีทุกครั้ง</h3><span class="meta">สไลด์ 184</span></div><div class="cols c1"><div class="code"><div class="bar"><span>reference.sql</span><button data-i="77">คัดลอก</button></div><pre id="c77"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts, <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> FinanceAmount
+<span class="k">FROM</span> dbo.Contract;</pre><textarea hidden id="r77">SELECT COUNT(*) AS Contracts, SUM(FinanceAmount) AS FinanceAmount
+FROM dbo.Contract;</textarea></div></div></div><div class="item" data-q="3.6 กับดักที่ 2: left join กลายเป็น inner trap2.sql -- ผิด: status อยู่ใน where
+select cu.customercode, cu.fullname,
+  count(ct.contractid) as activecontracts
+from dbo.customer as cu
+left join dbo.contract as ct
+  on ct.customerid = cu.customerid
+where cu.customerid in (1, 2, 7)
+  and ct.status = n&#x27;active&#x27;
+group by cu.customercode, cu.fullname
+order by cu.customercode; -- ถูก: ย้ายเงื่อนไขไปไว้ใน on
+select cu.customercode, cu.fullname,
+  count(ct.contractid) as activecontracts
+from dbo.customer as cu
+left join dbo.contract as ct
+  on ct.customerid = cu.customerid
+ and ct.status = n&#x27;active&#x27;
+where cu.customerid in (1, 2, 7)
+group by cu.customercode, cu.fullname
+order by cu.customercode;"><div class="ih"><h3>3.6 กับดักที่ 2: LEFT JOIN กลายเป็น INNER</h3><span class="meta">สไลด์ 186</span></div><div class="cols c2"><div class="code"><div class="bar"><span>trap2.sql (1)</span><button data-i="78">คัดลอก</button></div><pre id="c78"><span class="c">-- ผิด: Status อยู่ใน WHERE</span>
+<span class="k">SELECT</span> cu.CustomerCode, cu.FullName,
+  <span class="k">COUNT</span>(ct.ContractID) <span class="k">AS</span> ActiveContracts
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct
+  <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+<span class="k">WHERE</span> cu.CustomerID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>)
+  <span class="k">AND</span> ct.Status = <span class="s">N'Active'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> cu.CustomerCode, cu.FullName
+<span class="k">ORDER</span> <span class="k">BY</span> cu.CustomerCode;</pre><textarea hidden id="r78">-- ผิด: Status อยู่ใน WHERE
+SELECT cu.CustomerCode, cu.FullName,
+  COUNT(ct.ContractID) AS ActiveContracts
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct
+  ON ct.CustomerID = cu.CustomerID
+WHERE cu.CustomerID IN (1, 2, 7)
+  AND ct.Status = N&#x27;Active&#x27;
+GROUP BY cu.CustomerCode, cu.FullName
+ORDER BY cu.CustomerCode;</textarea></div><div class="code"><div class="bar"><span>trap2.sql (2)</span><button data-i="79">คัดลอก</button></div><pre id="c79"><span class="c">-- ถูก: ย้ายเงื่อนไขไปไว้ใน ON</span>
+<span class="k">SELECT</span> cu.CustomerCode, cu.FullName,
+  <span class="k">COUNT</span>(ct.ContractID) <span class="k">AS</span> ActiveContracts
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct
+  <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+ <span class="k">AND</span> ct.Status = <span class="s">N'Active'</span>
+<span class="k">WHERE</span> cu.CustomerID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>)
+<span class="k">GROUP</span> <span class="k">BY</span> cu.CustomerCode, cu.FullName
+<span class="k">ORDER</span> <span class="k">BY</span> cu.CustomerCode;</pre><textarea hidden id="r79">-- ถูก: ย้ายเงื่อนไขไปไว้ใน ON
+SELECT cu.CustomerCode, cu.FullName,
+  COUNT(ct.ContractID) AS ActiveContracts
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct
+  ON ct.CustomerID = cu.CustomerID
+ AND ct.Status = N&#x27;Active&#x27;
+WHERE cu.CustomerID IN (1, 2, 7)
+GROUP BY cu.CustomerCode, cu.FullName
+ORDER BY cu.CustomerCode;</textarea></div></div></div><div class="item" data-q="3.6 ตรวจทั้งฐานข้อมูล: ต้องได้ 120,000 คน trap2_check.sql -- แบบผิด
+select count(distinct cu.customerid) as customers
+from dbo.customer as cu
+left join dbo.contract as ct on ct.customerid = cu.customerid
+where ct.status = n&#x27;active&#x27;;
+-- แบบถูก
+select count(distinct cu.customerid) as customers
+from dbo.customer as cu
+left join dbo.contract as ct on ct.customerid = cu.customerid
+                            and ct.status = n&#x27;active&#x27;;"><div class="ih"><h3>3.6 ตรวจทั้งฐานข้อมูล: ต้องได้ 120,000 คน</h3><span class="meta">สไลด์ 189</span></div><div class="cols c1"><div class="code"><div class="bar"><span>trap2_check.sql</span><button data-i="80">คัดลอก</button></div><pre id="c80"><span class="c">-- แบบผิด</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(<span class="k">DISTINCT</span> cu.CustomerID) <span class="k">AS</span> Customers
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+<span class="k">WHERE</span> ct.Status = <span class="s">N'Active'</span>;
+<span class="c">-- แบบถูก</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(<span class="k">DISTINCT</span> cu.CustomerID) <span class="k">AS</span> Customers
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.CustomerID = cu.CustomerID
+                            <span class="k">AND</span> ct.Status = <span class="s">N'Active'</span>;</pre><textarea hidden id="r80">-- แบบผิด
+SELECT COUNT(DISTINCT cu.CustomerID) AS Customers
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct ON ct.CustomerID = cu.CustomerID
+WHERE ct.Status = N&#x27;Active&#x27;;
+-- แบบถูก
+SELECT COUNT(DISTINCT cu.CustomerID) AS Customers
+FROM dbo.Customer AS cu
+LEFT JOIN dbo.Contract AS ct ON ct.CustomerID = cu.CustomerID
+                            AND ct.Status = N&#x27;Active&#x27;;</textarea></div></div></div><div class="item" data-q="3.7 กับดักที่ 3: ยอดบวมจาก granularity ref_2025.sql select count(*) as contracts, sum(financeamount) as financeamount
+from dbo.contract
+where contractdate &gt;= &#x27;2025-01-01&#x27; and contractdate &lt; &#x27;2026-01-01&#x27;;"><div class="ih"><h3>3.7 กับดักที่ 3: ยอดบวมจาก Granularity</h3><span class="meta">สไลด์ 192</span></div><div class="cols c1"><div class="code"><div class="bar"><span>ref_2025.sql</span><button data-i="81">คัดลอก</button></div><pre id="c81"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts, <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ContractDate &lt; <span class="s">'2026-01-01'</span>;</pre><textarea hidden id="r81">SELECT COUNT(*) AS Contracts, SUM(FinanceAmount) AS FinanceAmount
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2025-01-01&#x27; AND ContractDate &lt; &#x27;2026-01-01&#x27;;</textarea></div></div></div><div class="item" data-q="3.7 แบบผิด: join payment ตรงๆ แล้ว sum trap3_wrong.sql select b.region,
+       count(*)              as contracts,
+       sum(ct.financeamount) as financeamount,
+       sum(p.amountpaid)     as collected
+from dbo.contract as ct
+inner join dbo.branch  as b on b.branchid   = ct.branchid
+inner join dbo.payment as p on p.contractid = ct.contractid
+where ct.contractdate &gt;= &#x27;2025-01-01&#x27; and ct.contractdate &lt; &#x27;2026-01-01&#x27;
+group by b.region
+order by financeamount desc;"><div class="ih"><h3>3.7 แบบผิด: JOIN Payment ตรงๆ แล้ว SUM</h3><span class="meta">สไลด์ 194</span></div><div class="cols c1"><div class="code"><div class="bar"><span>trap3_wrong.sql</span><button data-i="82">คัดลอก</button></div><pre id="c82"><span class="k">SELECT</span> b.Region,
+       <span class="k">COUNT</span>(*)              <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(ct.FinanceAmount) <span class="k">AS</span> FinanceAmount,
+       <span class="k">SUM</span>(p.AmountPaid)     <span class="k">AS</span> Collected
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Branch  <span class="k">AS</span> b <span class="k">ON</span> b.BranchID   = ct.BranchID
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Payment <span class="k">AS</span> p <span class="k">ON</span> p.ContractID = ct.ContractID
+<span class="k">WHERE</span> ct.ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ct.ContractDate &lt; <span class="s">'2026-01-01'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> b.Region
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceAmount <span class="k">DESC</span>;</pre><textarea hidden id="r82">SELECT b.Region,
+       COUNT(*)              AS Contracts,
+       SUM(ct.FinanceAmount) AS FinanceAmount,
+       SUM(p.AmountPaid)     AS Collected
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Branch  AS b ON b.BranchID   = ct.BranchID
+INNER JOIN dbo.Payment AS p ON p.ContractID = ct.ContractID
+WHERE ct.ContractDate &gt;= &#x27;2025-01-01&#x27; AND ct.ContractDate &lt; &#x27;2026-01-01&#x27;
+GROUP BY b.Region
+ORDER BY FinanceAmount DESC;</textarea></div></div></div><div class="item" data-q="3.7 ดูกับตาว่าแถวซ้ำเกิดอย่างไร duplicate_rows.sql select ct.contractno, ct.financeamount, p.installmentno, p.amountpaid
+from dbo.contract as ct
+inner join dbo.payment as p on p.contractid = ct.contractid
+where ct.contractid = 2
+order by p.installmentno;"><div class="ih"><h3>3.7 ดูกับตาว่าแถวซ้ำเกิดอย่างไร</h3><span class="meta">สไลด์ 196</span></div><div class="cols c1"><div class="code"><div class="bar"><span>duplicate_rows.sql</span><button data-i="83">คัดลอก</button></div><pre id="c83"><span class="k">SELECT</span> ct.ContractNo, ct.FinanceAmount, p.InstallmentNo, p.AmountPaid
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Payment <span class="k">AS</span> p <span class="k">ON</span> p.ContractID = ct.ContractID
+<span class="k">WHERE</span> ct.ContractID = <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> p.InstallmentNo;</pre><textarea hidden id="r83">SELECT ct.ContractNo, ct.FinanceAmount, p.InstallmentNo, p.AmountPaid
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Payment AS p ON p.ContractID = ct.ContractID
+WHERE ct.ContractID = 2
+ORDER BY p.InstallmentNo;</textarea></div></div></div><div class="item" data-q="3.7 แบบถูก: สรุป payment ก่อน join trap3_fix.sql select b.region,
+       count(*)                        as contracts,
+       sum(ct.financeamount)           as financeamount,
+       sum(coalesce(pay.collected, 0)) as collected
+from dbo.contract as ct
+inner join dbo.branch as b on b.branchid = ct.branchid
+left join (
+        select contractid, sum(amountpaid) as collected
+        from dbo.payment
+        group by contractid
+     ) as pay on pay.contractid = ct.contractid
+where ct.contractdate &gt;= &#x27;2025-01-01&#x27; and ct.contractdate &lt; &#x27;2026-01-01&#x27;
+group by b.region
+order by financeamount desc;"><div class="ih"><h3>3.7 แบบถูก: สรุป Payment ก่อน JOIN</h3><span class="meta">สไลด์ 198</span></div><div class="cols c1"><div class="code"><div class="bar"><span>trap3_fix.sql</span><button data-i="84">คัดลอก</button></div><pre id="c84"><span class="k">SELECT</span> b.Region,
+       <span class="k">COUNT</span>(*)                        <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(ct.FinanceAmount)           <span class="k">AS</span> FinanceAmount,
+       <span class="k">SUM</span>(<span class="k">COALESCE</span>(pay.Collected, <span class="n">0</span>)) <span class="k">AS</span> Collected
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Branch <span class="k">AS</span> b <span class="k">ON</span> b.BranchID = ct.BranchID
+<span class="k">LEFT</span> <span class="k">JOIN</span> (
+        <span class="k">SELECT</span> ContractID, <span class="k">SUM</span>(AmountPaid) <span class="k">AS</span> Collected
+        <span class="k">FROM</span> dbo.Payment
+        <span class="k">GROUP</span> <span class="k">BY</span> ContractID
+     ) <span class="k">AS</span> pay <span class="k">ON</span> pay.ContractID = ct.ContractID
+<span class="k">WHERE</span> ct.ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ct.ContractDate &lt; <span class="s">'2026-01-01'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> b.Region
+<span class="k">ORDER</span> <span class="k">BY</span> FinanceAmount <span class="k">DESC</span>;</pre><textarea hidden id="r84">SELECT b.Region,
+       COUNT(*)                        AS Contracts,
+       SUM(ct.FinanceAmount)           AS FinanceAmount,
+       SUM(COALESCE(pay.Collected, 0)) AS Collected
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Branch AS b ON b.BranchID = ct.BranchID
+LEFT JOIN (
+        SELECT ContractID, SUM(AmountPaid) AS Collected
+        FROM dbo.Payment
+        GROUP BY ContractID
+     ) AS pay ON pay.ContractID = ct.ContractID
+WHERE ct.ContractDate &gt;= &#x27;2025-01-01&#x27; AND ct.ContractDate &lt; &#x27;2026-01-01&#x27;
+GROUP BY b.Region
+ORDER BY FinanceAmount DESC;</textarea></div></div></div></section><section id="s7"><h2>Module 3 · JOIN หลายตาราง และ UNION ALL</h2><div class="item" data-q="3.8 join 5 ตาราง five_tables.sql select top (5)
+       ct.contractno, ct.contractdate,
+       cu.fullname      as customername,
+       pd.productname, pd.category,
+       b.branchname, s.staffname, ct.financeamount
+from dbo.contract as ct
+inner join dbo.customer as cu on cu.customerid = ct.customerid
+inner join dbo.product  as pd on pd.productid  = ct.productid
+inner join dbo.branch   as b  on b.branchid    = ct.branchid
+inner join dbo.staff    as s  on s.staffid     = ct.staffid
+where ct.contractdate = &#x27;2026-11-30&#x27;
+order by ct.financeamount desc, ct.contractno;"><div class="ih"><h3>3.8 JOIN 5 ตาราง</h3><span class="meta">สไลด์ 202</span></div><div class="cols c1"><div class="code"><div class="bar"><span>five_tables.sql</span><button data-i="85">คัดลอก</button></div><pre id="c85"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>)
+       ct.ContractNo, ct.ContractDate,
+       cu.FullName      <span class="k">AS</span> CustomerName,
+       pd.ProductName, pd.Category,
+       b.BranchName, s.StaffName, ct.FinanceAmount
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Customer <span class="k">AS</span> cu <span class="k">ON</span> cu.CustomerID = ct.CustomerID
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Product  <span class="k">AS</span> pd <span class="k">ON</span> pd.ProductID  = ct.ProductID
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Branch   <span class="k">AS</span> b  <span class="k">ON</span> b.BranchID    = ct.BranchID
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Staff    <span class="k">AS</span> s  <span class="k">ON</span> s.StaffID     = ct.StaffID
+<span class="k">WHERE</span> ct.ContractDate = <span class="s">'2026-11-30'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ct.FinanceAmount <span class="k">DESC</span>, ct.ContractNo;</pre><textarea hidden id="r85">SELECT TOP (5)
+       ct.ContractNo, ct.ContractDate,
+       cu.FullName      AS CustomerName,
+       pd.ProductName, pd.Category,
+       b.BranchName, s.StaffName, ct.FinanceAmount
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Customer AS cu ON cu.CustomerID = ct.CustomerID
+INNER JOIN dbo.Product  AS pd ON pd.ProductID  = ct.ProductID
+INNER JOIN dbo.Branch   AS b  ON b.BranchID    = ct.BranchID
+INNER JOIN dbo.Staff    AS s  ON s.StaffID     = ct.StaffID
+WHERE ct.ContractDate = &#x27;2026-11-30&#x27;
+ORDER BY ct.FinanceAmount DESC, ct.ContractNo;</textarea></div></div></div><div class="item" data-q="3.9 สรุปเหตุการณ์ พ.ย. 2026 ในตารางเดียว union_all.sql select n&#x27;1 สัญญาใหม่&#x27; as metric,
+       count(*)           as items,
+       sum(financeamount) as amount
+from dbo.contract
+where contractdate &gt;= &#x27;2026-11-01&#x27; and contractdate &lt; &#x27;2026-12-01&#x27;
+union all
+select n&#x27;2 รับชำระค่างวด&#x27;, count(*), sum(amountpaid)
+from dbo.payment
+where paiddate &gt;= &#x27;2026-11-01&#x27; and paiddate &lt; &#x27;2026-12-01&#x27;
+union all
+select n&#x27;3 ค่าปรับล่าช้า&#x27;, count(*), sum(latefee)
+from dbo.payment
+where paiddate &gt;= &#x27;2026-11-01&#x27; and paiddate &lt; &#x27;2026-12-01&#x27;
+  and latefee &gt; 0
+order by metric;"><div class="ih"><h3>3.9 สรุปเหตุการณ์ พ.ย. 2026 ในตารางเดียว</h3><span class="meta">สไลด์ 206</span></div><div class="cols c1"><div class="code"><div class="bar"><span>union_all.sql</span><button data-i="86">คัดลอก</button></div><pre id="c86"><span class="k">SELECT</span> <span class="s">N'1 สัญญาใหม่'</span> <span class="k">AS</span> Metric,
+       <span class="k">COUNT</span>(*)           <span class="k">AS</span> Items,
+       <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> Amount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2026-11-01'</span> <span class="k">AND</span> ContractDate &lt; <span class="s">'2026-12-01'</span>
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> <span class="s">N'2 รับชำระค่างวด'</span>, <span class="k">COUNT</span>(*), <span class="k">SUM</span>(AmountPaid)
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> PaidDate &gt;= <span class="s">'2026-11-01'</span> <span class="k">AND</span> PaidDate &lt; <span class="s">'2026-12-01'</span>
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> <span class="s">N'3 ค่าปรับล่าช้า'</span>, <span class="k">COUNT</span>(*), <span class="k">SUM</span>(LateFee)
+<span class="k">FROM</span> dbo.Payment
+<span class="k">WHERE</span> PaidDate &gt;= <span class="s">'2026-11-01'</span> <span class="k">AND</span> PaidDate &lt; <span class="s">'2026-12-01'</span>
+  <span class="k">AND</span> LateFee &gt; <span class="n">0</span>
+<span class="k">ORDER</span> <span class="k">BY</span> Metric;</pre><textarea hidden id="r86">SELECT N&#x27;1 สัญญาใหม่&#x27; AS Metric,
+       COUNT(*)           AS Items,
+       SUM(FinanceAmount) AS Amount
+FROM dbo.Contract
+WHERE ContractDate &gt;= &#x27;2026-11-01&#x27; AND ContractDate &lt; &#x27;2026-12-01&#x27;
+UNION ALL
+SELECT N&#x27;2 รับชำระค่างวด&#x27;, COUNT(*), SUM(AmountPaid)
+FROM dbo.Payment
+WHERE PaidDate &gt;= &#x27;2026-11-01&#x27; AND PaidDate &lt; &#x27;2026-12-01&#x27;
+UNION ALL
+SELECT N&#x27;3 ค่าปรับล่าช้า&#x27;, COUNT(*), SUM(LateFee)
+FROM dbo.Payment
+WHERE PaidDate &gt;= &#x27;2026-11-01&#x27; AND PaidDate &lt; &#x27;2026-12-01&#x27;
+  AND LateFee &gt; 0
+ORDER BY Metric;</textarea></div></div></div><div class="item" data-q="3.9 union ตัดแถวซ้ำ: นับจังหวัด union_vs_all.sql select count(*) as rowsunionall
+from (
+    select province from dbo.branch
+    union all
+    select province from dbo.customer
+) as x;
+-- รันซ้ำโดยเปลี่ยน union all เป็น union"><div class="ih"><h3>3.9 UNION ตัดแถวซ้ำ: นับจังหวัด</h3><span class="meta">สไลด์ 208</span></div><div class="cols c1"><div class="code"><div class="bar"><span>union_vs_all.sql</span><button data-i="87">คัดลอก</button></div><pre id="c87"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> RowsUnionAll
+<span class="k">FROM</span> (
+    <span class="k">SELECT</span> Province <span class="k">FROM</span> dbo.Branch
+    <span class="k">UNION</span> <span class="k">ALL</span>
+    <span class="k">SELECT</span> Province <span class="k">FROM</span> dbo.Customer
+) <span class="k">AS</span> x;
+<span class="c">-- รันซ้ำโดยเปลี่ยน UNION ALL เป็น UNION</span></pre><textarea hidden id="r87">SELECT COUNT(*) AS RowsUnionAll
+FROM (
+    SELECT Province FROM dbo.Branch
+    UNION ALL
+    SELECT Province FROM dbo.Customer
+) AS x;
+-- รันซ้ำโดยเปลี่ยน UNION ALL เป็น UNION</textarea></div></div></div><div class="item" data-q="lab: ชุดโจทย์ join range_2026.sql where ct.contractdate &gt;= &#x27;2026-01-01&#x27; and ct.contractdate &lt; &#x27;2026-12-01&#x27;"><div class="ih"><h3>Lab: ชุดโจทย์ JOIN</h3><span class="meta">สไลด์ 210</span></div><div class="cols c1"><div class="code"><div class="bar"><span>range_2026.sql</span><button data-i="88">คัดลอก</button></div><pre id="c88"><span class="k">WHERE</span> ct.ContractDate &gt;= <span class="s">'2026-01-01'</span> <span class="k">AND</span> ct.ContractDate &lt; <span class="s">'2026-12-01'</span></pre><textarea hidden id="r88">WHERE ct.ContractDate &gt;= &#x27;2026-01-01&#x27; AND ct.ContractDate &lt; &#x27;2026-12-01&#x27;</textarea></div></div></div><div class="item" data-q="เฉลย: ยอดสินเชื่อและยอดเก็บได้ ปี 2024 (1/2) lab5.sql select pd.category,
+       count(*)                        as contracts,
+       sum(ct.financeamount)           as financeamount,
+       sum(coalesce(pay.collected, 0)) as collected
+from dbo.contract as ct
+inner join dbo.product as pd on pd.productid = ct.productid
+left join (
+        select contractid, sum(amountpaid) as collected
+        from dbo.payment
+        group by contractid
+     ) as pay on pay.contractid = ct.contractid
+where ct.contractdate &gt;= &#x27;2024-01-01&#x27; and ct.contractdate &lt; &#x27;2025-01-01&#x27;
+group by pd.category
+order by pd.category;"><div class="ih"><h3>เฉลย: ยอดสินเชื่อและยอดเก็บได้ ปี 2024 (1/2)</h3><span class="meta">สไลด์ 212</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab5.sql</span><button data-i="89">คัดลอก</button></div><pre id="c89"><span class="k">SELECT</span> pd.Category,
+       <span class="k">COUNT</span>(*)                        <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(ct.FinanceAmount)           <span class="k">AS</span> FinanceAmount,
+       <span class="k">SUM</span>(<span class="k">COALESCE</span>(pay.Collected, <span class="n">0</span>)) <span class="k">AS</span> Collected
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">INNER</span> <span class="k">JOIN</span> dbo.Product <span class="k">AS</span> pd <span class="k">ON</span> pd.ProductID = ct.ProductID
+<span class="k">LEFT</span> <span class="k">JOIN</span> (
+        <span class="k">SELECT</span> ContractID, <span class="k">SUM</span>(AmountPaid) <span class="k">AS</span> Collected
+        <span class="k">FROM</span> dbo.Payment
+        <span class="k">GROUP</span> <span class="k">BY</span> ContractID
+     ) <span class="k">AS</span> pay <span class="k">ON</span> pay.ContractID = ct.ContractID
+<span class="k">WHERE</span> ct.ContractDate &gt;= <span class="s">'2024-01-01'</span> <span class="k">AND</span> ct.ContractDate &lt; <span class="s">'2025-01-01'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> pd.Category
+<span class="k">ORDER</span> <span class="k">BY</span> pd.Category;</pre><textarea hidden id="r89">SELECT pd.Category,
+       COUNT(*)                        AS Contracts,
+       SUM(ct.FinanceAmount)           AS FinanceAmount,
+       SUM(COALESCE(pay.Collected, 0)) AS Collected
+FROM dbo.Contract AS ct
+INNER JOIN dbo.Product AS pd ON pd.ProductID = ct.ProductID
+LEFT JOIN (
+        SELECT ContractID, SUM(AmountPaid) AS Collected
+        FROM dbo.Payment
+        GROUP BY ContractID
+     ) AS pay ON pay.ContractID = ct.ContractID
+WHERE ct.ContractDate &gt;= &#x27;2024-01-01&#x27; AND ct.ContractDate &lt; &#x27;2025-01-01&#x27;
+GROUP BY pd.Category
+ORDER BY pd.Category;</textarea></div></div></div></section><section id="s8"><h2>Module 4 · CTE, VIEW และ Dataset ของตนเอง</h2><div class="item" data-q="4.1 scalar subquery ใน where scalar_where.sql -- ขั้นที่ 1 (ดูเฉยๆ): ค่าเฉลี่ยยอดจัดทั้งบริษัท
+select avg(financeamount) as avgfinance
+from dbo.contract;
+
+-- ขั้นที่ 2: ใช้ค่านั้นเป็นเกณฑ์
+select count(*) as contractsaboveavg
+from dbo.contract
+where financeamount &gt; (select avg(financeamount) from dbo.contract);"><div class="ih"><h3>4.1 Scalar subquery ใน WHERE</h3><span class="meta">สไลด์ 221</span></div><div class="cols c1"><div class="code"><div class="bar"><span>scalar_where.sql</span><button data-i="90">คัดลอก</button></div><pre id="c90"><span class="c">-- ขั้นที่ 1 (ดูเฉยๆ): ค่าเฉลี่ยยอดจัดทั้งบริษัท</span>
+<span class="k">SELECT</span> <span class="k">AVG</span>(FinanceAmount) <span class="k">AS</span> AvgFinance
+<span class="k">FROM</span> dbo.Contract;
+
+<span class="c">-- ขั้นที่ 2: ใช้ค่านั้นเป็นเกณฑ์</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> ContractsAboveAvg
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> FinanceAmount &gt; (<span class="k">SELECT</span> <span class="k">AVG</span>(FinanceAmount) <span class="k">FROM</span> dbo.Contract);</pre><textarea hidden id="r90">-- ขั้นที่ 1 (ดูเฉยๆ): ค่าเฉลี่ยยอดจัดทั้งบริษัท
+SELECT AVG(FinanceAmount) AS AvgFinance
+FROM dbo.Contract;
+
+-- ขั้นที่ 2: ใช้ค่านั้นเป็นเกณฑ์
+SELECT COUNT(*) AS ContractsAboveAvg
+FROM dbo.Contract
+WHERE FinanceAmount &gt; (SELECT AVG(FinanceAmount) FROM dbo.Contract);</textarea></div></div></div><div class="item" data-q="4.1 scalar subquery ใน select เป็นตัวหาร scalar_select.sql select p.category,
+       count(*) as contracts,
+       cast(100.0 * count(*) / (select count(*) from dbo.contract)
+            as decimal(5,2)) as sharepct
+from dbo.contract as c
+join dbo.product  as p on p.productid = c.productid
+group by p.category
+order by contracts desc;"><div class="ih"><h3>4.1 Scalar subquery ใน SELECT เป็นตัวหาร</h3><span class="meta">สไลด์ 223</span></div><div class="cols c1"><div class="code"><div class="bar"><span>scalar_select.sql</span><button data-i="91">คัดลอก</button></div><pre id="c91"><span class="k">SELECT</span> p.Category,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts,
+       <span class="k">CAST</span>(<span class="n">100.0</span> * <span class="k">COUNT</span>(*) / (<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">FROM</span> dbo.Contract)
+            <span class="k">AS</span> decimal(<span class="n">5</span>,<span class="n">2</span>)) <span class="k">AS</span> SharePct
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> c
+<span class="k">JOIN</span> dbo.Product  <span class="k">AS</span> p <span class="k">ON</span> p.ProductID = c.ProductID
+<span class="k">GROUP</span> <span class="k">BY</span> p.Category
+<span class="k">ORDER</span> <span class="k">BY</span> Contracts <span class="k">DESC</span>;</pre><textarea hidden id="r91">SELECT p.Category,
+       COUNT(*) AS Contracts,
+       CAST(100.0 * COUNT(*) / (SELECT COUNT(*) FROM dbo.Contract)
+            AS decimal(5,2)) AS SharePct
+FROM dbo.Contract AS c
+JOIN dbo.Product  AS p ON p.ProductID = c.ProductID
+GROUP BY p.Category
+ORDER BY Contracts DESC;</textarea></div></div></div><div class="item" data-q="4.2 subquery กับ in: กรองด้วยรายการ in_subquery.sql select count(*) as customerswithdefault
+from dbo.customer
+where customerid in (select customerid
+                     from dbo.contract
+                     where status = n&#x27;default&#x27;);"><div class="ih"><h3>4.2 Subquery กับ IN: กรองด้วยรายการ</h3><span class="meta">สไลด์ 225</span></div><div class="cols c1"><div class="code"><div class="bar"><span>in_subquery.sql</span><button data-i="92">คัดลอก</button></div><pre id="c92"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomersWithDefault
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> CustomerID <span class="k">IN</span> (<span class="k">SELECT</span> CustomerID
+                     <span class="k">FROM</span> dbo.Contract
+                     <span class="k">WHERE</span> Status = <span class="s">N'Default'</span>);</pre><textarea hidden id="r92">SELECT COUNT(*) AS CustomersWithDefault
+FROM dbo.Customer
+WHERE CustomerID IN (SELECT CustomerID
+                     FROM dbo.Contract
+                     WHERE Status = N&#x27;Default&#x27;);</textarea></div></div></div><div class="item" data-q="4.2 not in และ not exists not_exists.sql -- แบบที่ 1: not in
+select count(*) as customersnocontract
+from dbo.customer
+where customerid not in
+  (select customerid from dbo.contract); -- แบบที่ 2: not exists (แนะนำ)
+select count(*) as customersnocontract
+from dbo.customer as cu
+where not exists (select 1
+  from dbo.contract as c
+  where c.customerid = cu.customerid);"><div class="ih"><h3>4.2 NOT IN และ NOT EXISTS</h3><span class="meta">สไลด์ 227</span></div><div class="cols c2"><div class="code"><div class="bar"><span>not_exists.sql (1)</span><button data-i="93">คัดลอก</button></div><pre id="c93"><span class="c">-- แบบที่ 1: NOT IN</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomersNoContract
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> CustomerID <span class="k">NOT</span> <span class="k">IN</span>
+  (<span class="k">SELECT</span> CustomerID <span class="k">FROM</span> dbo.Contract);</pre><textarea hidden id="r93">-- แบบที่ 1: NOT IN
+SELECT COUNT(*) AS CustomersNoContract
+FROM dbo.Customer
+WHERE CustomerID NOT IN
+  (SELECT CustomerID FROM dbo.Contract);</textarea></div><div class="code"><div class="bar"><span>not_exists.sql (2)</span><button data-i="94">คัดลอก</button></div><pre id="c94"><span class="c">-- แบบที่ 2: NOT EXISTS (แนะนำ)</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomersNoContract
+<span class="k">FROM</span> dbo.Customer <span class="k">AS</span> cu
+<span class="k">WHERE</span> <span class="k">NOT</span> <span class="k">EXISTS</span> (<span class="k">SELECT</span> <span class="n">1</span>
+  <span class="k">FROM</span> dbo.Contract <span class="k">AS</span> c
+  <span class="k">WHERE</span> c.CustomerID = cu.CustomerID);</pre><textarea hidden id="r94">-- แบบที่ 2: NOT EXISTS (แนะนำ)
+SELECT COUNT(*) AS CustomersNoContract
+FROM dbo.Customer AS cu
+WHERE NOT EXISTS (SELECT 1
+  FROM dbo.Contract AS c
+  WHERE c.CustomerID = cu.CustomerID);</textarea></div></div></div><div class="item" data-q="กับดัก: not in เมื่อรายการมี null not_in_trap.sql select count(*) as customersnocontract
+from dbo.customer
+where customerid not in (select customerid from dbo.contract
+                         union all
+                         select null);  -- จำลอง null หลุดมา 1 แถว"><div class="ih"><h3>กับดัก: NOT IN เมื่อรายการมี NULL</h3><span class="meta">สไลด์ 229</span></div><div class="cols c1"><div class="code"><div class="bar"><span>not_in_trap.sql</span><button data-i="95">คัดลอก</button></div><pre id="c95"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> CustomersNoContract
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> CustomerID <span class="k">NOT</span> <span class="k">IN</span> (<span class="k">SELECT</span> CustomerID <span class="k">FROM</span> dbo.Contract
+                         <span class="k">UNION</span> <span class="k">ALL</span>
+                         <span class="k">SELECT</span> <span class="k">NULL</span>);  <span class="c">-- จำลอง NULL หลุดมา 1 แถว</span></pre><textarea hidden id="r95">SELECT COUNT(*) AS CustomersNoContract
+FROM dbo.Customer
+WHERE CustomerID NOT IN (SELECT CustomerID FROM dbo.Contract
+                         UNION ALL
+                         SELECT NULL);  -- จำลอง NULL หลุดมา 1 แถว</textarea></div></div></div><div class="item" data-q="4.3 derived table: subquery ที่เป็นตาราง derived_table.sql select top (5) t.branchid,
+       count(*)            as monthswithsales,
+       avg(t.monthfinance) as avgmonthlyfinance
+from (
+    -- ด้านใน: 1 แถว = 1 สาขา x 1 เดือน
+    select branchid,
+           month(contractdate) as m,
+           sum(financeamount)  as monthfinance
+    from dbo.contract
+    where contractdate &gt;= &#x27;2025-01-01&#x27; and contractdate &lt; &#x27;2026-01-01&#x27;
+      and status &lt;&gt; n&#x27;cancelled&#x27;
+    group by branchid, month(contractdate)
+) as t
+group by t.branchid
+order by avgmonthlyfinance desc;"><div class="ih"><h3>4.3 Derived table: Subquery ที่เป็นตาราง</h3><span class="meta">สไลด์ 231</span></div><div class="cols c1"><div class="code"><div class="bar"><span>derived_table.sql</span><button data-i="96">คัดลอก</button></div><pre id="c96"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>) t.BranchID,
+       <span class="k">COUNT</span>(*)            <span class="k">AS</span> MonthsWithSales,
+       <span class="k">AVG</span>(t.MonthFinance) <span class="k">AS</span> AvgMonthlyFinance
+<span class="k">FROM</span> (
+    <span class="c">-- ด้านใน: 1 แถว = 1 สาขา x 1 เดือน</span>
+    <span class="k">SELECT</span> BranchID,
+           <span class="k">MONTH</span>(ContractDate) <span class="k">AS</span> M,
+           <span class="k">SUM</span>(FinanceAmount)  <span class="k">AS</span> MonthFinance
+    <span class="k">FROM</span> dbo.Contract
+    <span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ContractDate &lt; <span class="s">'2026-01-01'</span>
+      <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+    <span class="k">GROUP</span> <span class="k">BY</span> BranchID, <span class="k">MONTH</span>(ContractDate)
+) <span class="k">AS</span> t
+<span class="k">GROUP</span> <span class="k">BY</span> t.BranchID
+<span class="k">ORDER</span> <span class="k">BY</span> AvgMonthlyFinance <span class="k">DESC</span>;</pre><textarea hidden id="r96">SELECT TOP (5) t.BranchID,
+       COUNT(*)            AS MonthsWithSales,
+       AVG(t.MonthFinance) AS AvgMonthlyFinance
+FROM (
+    -- ด้านใน: 1 แถว = 1 สาขา x 1 เดือน
+    SELECT BranchID,
+           MONTH(ContractDate) AS M,
+           SUM(FinanceAmount)  AS MonthFinance
+    FROM dbo.Contract
+    WHERE ContractDate &gt;= &#x27;2025-01-01&#x27; AND ContractDate &lt; &#x27;2026-01-01&#x27;
+      AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+    GROUP BY BranchID, MONTH(ContractDate)
+) AS t
+GROUP BY t.BranchID
+ORDER BY AvgMonthlyFinance DESC;</textarea></div></div></div><div class="item" data-q="4.4 cte (with): ตั้งชื่อให้แต่ละขั้น cte_rewrite.sql with monthlyfinance as (
+    -- 1 แถว = 1 สาขา x 1 เดือน
+    select branchid,
+           month(contractdate) as m,
+           sum(financeamount)  as monthfinance
+    from dbo.contract
+    where contractdate &gt;= &#x27;2025-01-01&#x27; and contractdate &lt; &#x27;2026-01-01&#x27;
+      and status &lt;&gt; n&#x27;cancelled&#x27;
+    group by branchid, month(contractdate)
+)
+select top (5) branchid,
+       count(*)          as monthswithsales,
+       avg(monthfinance) as avgmonthlyfinance
+from monthlyfinance
+group by branchid
+order by avgmonthlyfinance desc;"><div class="ih"><h3>4.4 CTE (WITH): ตั้งชื่อให้แต่ละขั้น</h3><span class="meta">สไลด์ 234</span></div><div class="cols c1"><div class="code"><div class="bar"><span>cte_rewrite.sql</span><button data-i="97">คัดลอก</button></div><pre id="c97"><span class="k">WITH</span> MonthlyFinance <span class="k">AS</span> (
+    <span class="c">-- 1 แถว = 1 สาขา x 1 เดือน</span>
+    <span class="k">SELECT</span> BranchID,
+           <span class="k">MONTH</span>(ContractDate) <span class="k">AS</span> M,
+           <span class="k">SUM</span>(FinanceAmount)  <span class="k">AS</span> MonthFinance
+    <span class="k">FROM</span> dbo.Contract
+    <span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ContractDate &lt; <span class="s">'2026-01-01'</span>
+      <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+    <span class="k">GROUP</span> <span class="k">BY</span> BranchID, <span class="k">MONTH</span>(ContractDate)
+)
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>) BranchID,
+       <span class="k">COUNT</span>(*)          <span class="k">AS</span> MonthsWithSales,
+       <span class="k">AVG</span>(MonthFinance) <span class="k">AS</span> AvgMonthlyFinance
+<span class="k">FROM</span> MonthlyFinance
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID
+<span class="k">ORDER</span> <span class="k">BY</span> AvgMonthlyFinance <span class="k">DESC</span>;</pre><textarea hidden id="r97">WITH MonthlyFinance AS (
+    -- 1 แถว = 1 สาขา x 1 เดือน
+    SELECT BranchID,
+           MONTH(ContractDate) AS M,
+           SUM(FinanceAmount)  AS MonthFinance
+    FROM dbo.Contract
+    WHERE ContractDate &gt;= &#x27;2025-01-01&#x27; AND ContractDate &lt; &#x27;2026-01-01&#x27;
+      AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+    GROUP BY BranchID, MONTH(ContractDate)
+)
+SELECT TOP (5) BranchID,
+       COUNT(*)          AS MonthsWithSales,
+       AVG(MonthFinance) AS AvgMonthlyFinance
+FROM MonthlyFinance
+GROUP BY BranchID
+ORDER BY AvgMonthlyFinance DESC;</textarea></div></div></div><div class="item" data-q="4.5 cte หลายชั้น (1/2) cte_3_layers.sql with monthlyfinance as (
+    select branchid, month(contractdate) as m,
+           sum(financeamount) as monthfinance
+    from dbo.contract
+    where contractdate &gt;= &#x27;2025-01-01&#x27; and contractdate &lt; &#x27;2026-01-01&#x27;
+      and status &lt;&gt; n&#x27;cancelled&#x27;
+    group by branchid, month(contractdate)
+),
+branchavg as (
+    select branchid, avg(monthfinance) as avgmonthlyfinance
+    from monthlyfinance
+    group by branchid
+),
+companyavg as (
+    select avg(avgmonthlyfinance) as companyavgfinance
+    from branchavg
+)"><div class="ih"><h3>4.5 CTE หลายชั้น (1/2)</h3><span class="meta">สไลด์ 236</span></div><div class="cols c1"><div class="code"><div class="bar"><span>cte_3_layers.sql</span><button data-i="98">คัดลอก</button></div><pre id="c98"><span class="k">WITH</span> MonthlyFinance <span class="k">AS</span> (
+    <span class="k">SELECT</span> BranchID, <span class="k">MONTH</span>(ContractDate) <span class="k">AS</span> M,
+           <span class="k">SUM</span>(FinanceAmount) <span class="k">AS</span> MonthFinance
+    <span class="k">FROM</span> dbo.Contract
+    <span class="k">WHERE</span> ContractDate &gt;= <span class="s">'2025-01-01'</span> <span class="k">AND</span> ContractDate &lt; <span class="s">'2026-01-01'</span>
+      <span class="k">AND</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+    <span class="k">GROUP</span> <span class="k">BY</span> BranchID, <span class="k">MONTH</span>(ContractDate)
+),
+BranchAvg <span class="k">AS</span> (
+    <span class="k">SELECT</span> BranchID, <span class="k">AVG</span>(MonthFinance) <span class="k">AS</span> AvgMonthlyFinance
+    <span class="k">FROM</span> MonthlyFinance
+    <span class="k">GROUP</span> <span class="k">BY</span> BranchID
+),
+CompanyAvg <span class="k">AS</span> (
+    <span class="k">SELECT</span> <span class="k">AVG</span>(AvgMonthlyFinance) <span class="k">AS</span> CompanyAvgFinance
+    <span class="k">FROM</span> BranchAvg
+)</pre><textarea hidden id="r98">WITH MonthlyFinance AS (
+    SELECT BranchID, MONTH(ContractDate) AS M,
+           SUM(FinanceAmount) AS MonthFinance
+    FROM dbo.Contract
+    WHERE ContractDate &gt;= &#x27;2025-01-01&#x27; AND ContractDate &lt; &#x27;2026-01-01&#x27;
+      AND Status &lt;&gt; N&#x27;Cancelled&#x27;
+    GROUP BY BranchID, MONTH(ContractDate)
+),
+BranchAvg AS (
+    SELECT BranchID, AVG(MonthFinance) AS AvgMonthlyFinance
+    FROM MonthlyFinance
+    GROUP BY BranchID
+),
+CompanyAvg AS (
+    SELECT AVG(AvgMonthlyFinance) AS CompanyAvgFinance
+    FROM BranchAvg
+)</textarea></div></div></div><div class="item" data-q="4.5 cte หลายชั้น (2/2) cte_3_layers.sql select b.branchcode, b.branchname, b.region,
+       cast(ba.avgmonthlyfinance as decimal(14,0)) as avgmonthlyfinance,
+       cast(ca.companyavgfinance as decimal(14,0)) as companyavgfinance,
+       cast(100.0 * (ba.avgmonthlyfinance - ca.companyavgfinance)
+            / ca.companyavgfinance as decimal(5,1)) as diffpct
+from branchavg as ba
+join dbo.branch as b on b.branchid = ba.branchid
+cross join companyavg as ca  -- 1 แถว: แปะค่าเฉลี่ยให้ทุกสาขา
+where ba.avgmonthlyfinance &gt; ca.companyavgfinance
+order by diffpct desc;"><div class="ih"><h3>4.5 CTE หลายชั้น (2/2)</h3><span class="meta">สไลด์ 237</span></div><div class="cols c1"><div class="code"><div class="bar"><span>cte_3_layers.sql</span><button data-i="99">คัดลอก</button></div><pre id="c99"><span class="k">SELECT</span> b.BranchCode, b.BranchName, b.Region,
+       <span class="k">CAST</span>(ba.AvgMonthlyFinance <span class="k">AS</span> decimal(<span class="n">14</span>,<span class="n">0</span>)) <span class="k">AS</span> AvgMonthlyFinance,
+       <span class="k">CAST</span>(ca.CompanyAvgFinance <span class="k">AS</span> decimal(<span class="n">14</span>,<span class="n">0</span>)) <span class="k">AS</span> CompanyAvgFinance,
+       <span class="k">CAST</span>(<span class="n">100.0</span> * (ba.AvgMonthlyFinance - ca.CompanyAvgFinance)
+            / ca.CompanyAvgFinance <span class="k">AS</span> decimal(<span class="n">5</span>,<span class="n">1</span>)) <span class="k">AS</span> DiffPct
+<span class="k">FROM</span> BranchAvg <span class="k">AS</span> ba
+<span class="k">JOIN</span> dbo.Branch <span class="k">AS</span> b <span class="k">ON</span> b.BranchID = ba.BranchID
+<span class="k">CROSS</span> <span class="k">JOIN</span> CompanyAvg <span class="k">AS</span> ca  <span class="c">-- 1 แถว: แปะค่าเฉลี่ยให้ทุกสาขา</span>
+<span class="k">WHERE</span> ba.AvgMonthlyFinance &gt; ca.CompanyAvgFinance
+<span class="k">ORDER</span> <span class="k">BY</span> DiffPct <span class="k">DESC</span>;</pre><textarea hidden id="r99">SELECT b.BranchCode, b.BranchName, b.Region,
+       CAST(ba.AvgMonthlyFinance AS decimal(14,0)) AS AvgMonthlyFinance,
+       CAST(ca.CompanyAvgFinance AS decimal(14,0)) AS CompanyAvgFinance,
+       CAST(100.0 * (ba.AvgMonthlyFinance - ca.CompanyAvgFinance)
+            / ca.CompanyAvgFinance AS decimal(5,1)) AS DiffPct
+FROM BranchAvg AS ba
+JOIN dbo.Branch AS b ON b.BranchID = ba.BranchID
+CROSS JOIN CompanyAvg AS ca  -- 1 แถว: แปะค่าเฉลี่ยให้ทุกสาขา
+WHERE ba.AvgMonthlyFinance &gt; ca.CompanyAvgFinance
+ORDER BY DiffPct DESC;</textarea></div></div></div><div class="item" data-q="4.6 cte ช่วยให้อ่านง่าย ไม่ได้ช่วยให้เร็ว measure_io.sql set statistics io on;
+-- วาง query ที่ต้องการวัดตรงนี้ แล้วรัน (ดูผลที่แท็บ messages)
+set statistics io off;"><div class="ih"><h3>4.6 CTE ช่วยให้อ่านง่าย ไม่ได้ช่วยให้เร็ว</h3><span class="meta">สไลด์ 240</span></div><div class="cols c1"><div class="code"><div class="bar"><span>measure_io.sql</span><button data-i="100">คัดลอก</button></div><pre id="c100"><span class="k">SET</span> STATISTICS IO <span class="k">ON</span>;
+<span class="c">-- วาง Query ที่ต้องการวัดตรงนี้ แล้วรัน (ดูผลที่แท็บ Messages)</span>
+<span class="k">SET</span> STATISTICS IO OFF;</pre><textarea hidden id="r100">SET STATISTICS IO ON;
+-- วาง Query ที่ต้องการวัดตรงนี้ แล้วรัน (ดูผลที่แท็บ Messages)
+SET STATISTICS IO OFF;</textarea></div></div></div><div class="item" data-q="4.7 สร้าง schema m4 และ view แรก create_view.sql if schema_id(&#x27;m4&#x27;) is null
+    exec(&#x27;create schema m4&#x27;);
+go
+create or alter view m4.vw_monthlycollection
+as
+select datefromparts(year(p.duedate), month(p.duedate), 1) as duemonth,
+       c.branchid,
+       count(*)          as installmentsdue,
+       sum(p.amountdue)  as amountdue,
+       sum(p.amountpaid) as amountpaid
+from dbo.payment  as p
+join dbo.contract as c on c.contractid = p.contractid
+group by datefromparts(year(p.duedate), month(p.duedate), 1),
+         c.branchid;
+go"><div class="ih"><h3>4.7 สร้าง schema m4 และ VIEW แรก</h3><span class="meta">สไลด์ 244</span></div><div class="cols c1"><div class="code"><div class="bar"><span>create_view.sql</span><button data-i="101">คัดลอก</button></div><pre id="c101"><span class="k">IF</span> SCHEMA_ID(<span class="s">'m4'</span>) <span class="k">IS</span> <span class="k">NULL</span>
+    <span class="k">EXEC</span>(<span class="s">'CREATE SCHEMA m4'</span>);
+<span class="k">GO</span>
+<span class="k">CREATE</span> <span class="k">OR</span> <span class="k">ALTER</span> <span class="k">VIEW</span> m4.vw_MonthlyCollection
+<span class="k">AS</span>
+<span class="k">SELECT</span> <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(p.DueDate), <span class="k">MONTH</span>(p.DueDate), <span class="n">1</span>) <span class="k">AS</span> DueMonth,
+       c.BranchID,
+       <span class="k">COUNT</span>(*)          <span class="k">AS</span> InstallmentsDue,
+       <span class="k">SUM</span>(p.AmountDue)  <span class="k">AS</span> AmountDue,
+       <span class="k">SUM</span>(p.AmountPaid) <span class="k">AS</span> AmountPaid
+<span class="k">FROM</span> dbo.Payment  <span class="k">AS</span> p
+<span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> c <span class="k">ON</span> c.ContractID = p.ContractID
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(p.DueDate), <span class="k">MONTH</span>(p.DueDate), <span class="n">1</span>),
+         c.BranchID;
+<span class="k">GO</span></pre><textarea hidden id="r101">IF SCHEMA_ID(&#x27;m4&#x27;) IS NULL
+    EXEC(&#x27;CREATE SCHEMA m4&#x27;);
+GO
+CREATE OR ALTER VIEW m4.vw_MonthlyCollection
+AS
+SELECT DATEFROMPARTS(YEAR(p.DueDate), MONTH(p.DueDate), 1) AS DueMonth,
+       c.BranchID,
+       COUNT(*)          AS InstallmentsDue,
+       SUM(p.AmountDue)  AS AmountDue,
+       SUM(p.AmountPaid) AS AmountPaid
+FROM dbo.Payment  AS p
+JOIN dbo.Contract AS c ON c.ContractID = p.ContractID
+GROUP BY DATEFROMPARTS(YEAR(p.DueDate), MONTH(p.DueDate), 1),
+         c.BranchID;
+GO</textarea></div></div></div><div class="item" data-q="4.7 ใช้งาน view เหมือนตาราง use_view.sql select top (5) duemonth, branchid, installmentsdue, amountdue, amountpaid
+from m4.vw_monthlycollection
+where duemonth = &#x27;2026-11-01&#x27;
+order by branchid;
+
+select count(*) as viewrows, min(duemonth) as firstmonth,
+       max(duemonth) as lastmonth
+from m4.vw_monthlycollection;"><div class="ih"><h3>4.7 ใช้งาน VIEW เหมือนตาราง</h3><span class="meta">สไลด์ 247</span></div><div class="cols c1"><div class="code"><div class="bar"><span>use_view.sql</span><button data-i="102">คัดลอก</button></div><pre id="c102"><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">5</span>) DueMonth, BranchID, InstallmentsDue, AmountDue, AmountPaid
+<span class="k">FROM</span> m4.vw_MonthlyCollection
+<span class="k">WHERE</span> DueMonth = <span class="s">'2026-11-01'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> BranchID;
+
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> ViewRows, <span class="k">MIN</span>(DueMonth) <span class="k">AS</span> FirstMonth,
+       <span class="k">MAX</span>(DueMonth) <span class="k">AS</span> LastMonth
+<span class="k">FROM</span> m4.vw_MonthlyCollection;</pre><textarea hidden id="r102">SELECT TOP (5) DueMonth, BranchID, InstallmentsDue, AmountDue, AmountPaid
+FROM m4.vw_MonthlyCollection
+WHERE DueMonth = &#x27;2026-11-01&#x27;
+ORDER BY BranchID;
+
+SELECT COUNT(*) AS ViewRows, MIN(DueMonth) AS FirstMonth,
+       MAX(DueMonth) AS LastMonth
+FROM m4.vw_MonthlyCollection;</textarea></div></div></div><div class="item" data-q="เฉลย: ลูกค้ามีกี่สัญญา (cte 2 ชั้น) lab_bucket.sql with contractpercustomer as (
+    select customerid, count(*) as contractcount
+    from dbo.contract
+    group by customerid
+),
+bucketed as (
+    select case when contractcount &gt;= 3 then n&#x27;3 สัญญาขึ้นไป&#x27;
+                else concat(contractcount, n&#x27; สัญญา&#x27;) end as contractbucket
+    from contractpercustomer
+)
+select contractbucket, count(*) as customers
+from bucketed group by contractbucket order by contractbucket;"><div class="ih"><h3>เฉลย: ลูกค้ามีกี่สัญญา (CTE 2 ชั้น)</h3><span class="meta">สไลด์ 253</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab_bucket.sql</span><button data-i="103">คัดลอก</button></div><pre id="c103"><span class="k">WITH</span> ContractPerCustomer <span class="k">AS</span> (
+    <span class="k">SELECT</span> CustomerID, <span class="k">COUNT</span>(*) <span class="k">AS</span> ContractCount
+    <span class="k">FROM</span> dbo.Contract
+    <span class="k">GROUP</span> <span class="k">BY</span> CustomerID
+),
+Bucketed <span class="k">AS</span> (
+    <span class="k">SELECT</span> <span class="k">CASE</span> <span class="k">WHEN</span> ContractCount &gt;= <span class="n">3</span> <span class="k">THEN</span> <span class="s">N'3 สัญญาขึ้นไป'</span>
+                <span class="k">ELSE</span> <span class="k">CONCAT</span>(ContractCount, <span class="s">N' สัญญา'</span>) <span class="k">END</span> <span class="k">AS</span> ContractBucket
+    <span class="k">FROM</span> ContractPerCustomer
+)
+<span class="k">SELECT</span> ContractBucket, <span class="k">COUNT</span>(*) <span class="k">AS</span> Customers
+<span class="k">FROM</span> Bucketed <span class="k">GROUP</span> <span class="k">BY</span> ContractBucket <span class="k">ORDER</span> <span class="k">BY</span> ContractBucket;</pre><textarea hidden id="r103">WITH ContractPerCustomer AS (
+    SELECT CustomerID, COUNT(*) AS ContractCount
+    FROM dbo.Contract
+    GROUP BY CustomerID
+),
+Bucketed AS (
+    SELECT CASE WHEN ContractCount &gt;= 3 THEN N&#x27;3 สัญญาขึ้นไป&#x27;
+                ELSE CONCAT(ContractCount, N&#x27; สัญญา&#x27;) END AS ContractBucket
+    FROM ContractPerCustomer
+)
+SELECT ContractBucket, COUNT(*) AS Customers
+FROM Bucketed GROUP BY ContractBucket ORDER BY ContractBucket;</textarea></div></div></div></section><section id="s9"><h2>Module 4.5 · ออกแบบฐานข้อมูล: E-R และ Normalization</h2><div class="item" data-q="4.5.3 ดู cardinality จากข้อมูลจริง contract_per_customer.sql select contractcount, count(*) as customers
+from (select customerid, count(*) as contractcount
+      from dbo.contract
+      group by customerid) as x
+group by contractcount
+order by contractcount;"><div class="ih"><h3>4.5.3 ดู Cardinality จากข้อมูลจริง</h3><span class="meta">สไลด์ 266</span></div><div class="cols c1"><div class="code"><div class="bar"><span>contract_per_customer.sql</span><button data-i="104">คัดลอก</button></div><pre id="c104"><span class="k">SELECT</span> ContractCount, <span class="k">COUNT</span>(*) <span class="k">AS</span> Customers
+<span class="k">FROM</span> (<span class="k">SELECT</span> CustomerID, <span class="k">COUNT</span>(*) <span class="k">AS</span> ContractCount
+      <span class="k">FROM</span> dbo.Contract
+      <span class="k">GROUP</span> <span class="k">BY</span> CustomerID) <span class="k">AS</span> x
+<span class="k">GROUP</span> <span class="k">BY</span> ContractCount
+<span class="k">ORDER</span> <span class="k">BY</span> ContractCount;</pre><textarea hidden id="r104">SELECT ContractCount, COUNT(*) AS Customers
+FROM (SELECT CustomerID, COUNT(*) AS ContractCount
+      FROM dbo.Contract
+      GROUP BY CustomerID) AS x
+GROUP BY ContractCount
+ORDER BY ContractCount;</textarea></div></div></div><div class="item" data-q="4.5.4 weak entity: งวดผ่อน (payment) weak_key.sql select count(*) as paymentrows,
+       count(distinct concat(contractid, &#x27;-&#x27;, installmentno))
+           as contractinstallment
+from dbo.payment;"><div class="ih"><h3>4.5.4 Weak entity: งวดผ่อน (Payment)</h3><span class="meta">สไลด์ 268</span></div><div class="cols c1"><div class="code"><div class="bar"><span>weak_key.sql</span><button data-i="105">คัดลอก</button></div><pre id="c105"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> PaymentRows,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> <span class="k">CONCAT</span>(ContractID, <span class="s">'-'</span>, InstallmentNo))
+           <span class="k">AS</span> ContractInstallment
+<span class="k">FROM</span> dbo.Payment;</pre><textarea hidden id="r105">SELECT COUNT(*) AS PaymentRows,
+       COUNT(DISTINCT CONCAT(ContractID, &#x27;-&#x27;, InstallmentNo))
+           AS ContractInstallment
+FROM dbo.Payment;</textarea></div></div></div><div class="item" data-q="4.5.5 n-n: ตารางกลางก็มีข้อมูลของตัวเอง nn_pairs.sql select count(*) as contracts,
+       (select count(*)
+        from (select distinct customerid, productid
+              from dbo.contract) as x) as pairs
+from dbo.contract;"><div class="ih"><h3>4.5.5 N-N: ตารางกลางก็มีข้อมูลของตัวเอง</h3><span class="meta">สไลด์ 270</span></div><div class="cols c1"><div class="code"><div class="bar"><span>nn_pairs.sql</span><button data-i="106">คัดลอก</button></div><pre id="c106"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts,
+       (<span class="k">SELECT</span> <span class="k">COUNT</span>(*)
+        <span class="k">FROM</span> (<span class="k">SELECT</span> <span class="k">DISTINCT</span> CustomerID, ProductID
+              <span class="k">FROM</span> dbo.Contract) <span class="k">AS</span> x) <span class="k">AS</span> Pairs
+<span class="k">FROM</span> dbo.Contract;</pre><textarea hidden id="r106">SELECT COUNT(*) AS Contracts,
+       (SELECT COUNT(*)
+        FROM (SELECT DISTINCT CustomerID, ProductID
+              FROM dbo.Contract) AS x) AS Pairs
+FROM dbo.Contract;</textarea></div></div></div></section><section id="s10"><h2>Module 4.5 · Normalization</h2><div class="item" data-q="4.5.6 view ก็คือตารางกว้าง แต่ประกอบตอนอ่าน wide_view.sql select contractno, productname, branchname
+from dbo.vw_contractdetail
+where customercode = &#x27;c021057&#x27;
+order by contractdate;"><div class="ih"><h3>4.5.6 VIEW ก็คือตารางกว้าง แต่ประกอบตอนอ่าน</h3><span class="meta">สไลด์ 273</span></div><div class="cols c1"><div class="code"><div class="bar"><span>wide_view.sql</span><button data-i="107">คัดลอก</button></div><pre id="c107"><span class="k">SELECT</span> ContractNo, ProductName, BranchName
+<span class="k">FROM</span> dbo.vw_ContractDetail
+<span class="k">WHERE</span> CustomerCode = <span class="s">'C021057'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate;</pre><textarea hidden id="r107">SELECT ContractNo, ProductName, BranchName
+FROM dbo.vw_ContractDetail
+WHERE CustomerCode = &#x27;C021057&#x27;
+ORDER BY ContractDate;</textarea></div></div></div><div class="item" data-q="4.5.6 ซ้ำแค่ไหนในข้อมูลจริง repeat_count.sql select count(*) as northrows
+from dbo.vw_contractdetail
+where region = n&#x27;ภาคเหนือ&#x27;;"><div class="ih"><h3>4.5.6 ซ้ำแค่ไหนในข้อมูลจริง</h3><span class="meta">สไลด์ 275</span></div><div class="cols c1"><div class="code"><div class="bar"><span>repeat_count.sql</span><button data-i="108">คัดลอก</button></div><pre id="c108"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> NorthRows
+<span class="k">FROM</span> dbo.vw_ContractDetail
+<span class="k">WHERE</span> Region = <span class="s">N'ภาคเหนือ'</span>;</pre><textarea hidden id="r108">SELECT COUNT(*) AS NorthRows
+FROM dbo.vw_ContractDetail
+WHERE Region = N&#x27;ภาคเหนือ&#x27;;</textarea></div></div></div><div class="item" data-q="4.5.7 ตรวจ fd ด้วย group by fd_check.sql -- productname -&gt; category จริงไหม: ถ้าจริงต้องไม่มีแถวออกมา
+select productname, count(distinct category) as categories
+from dbo.vw_contractdetail
+group by productname
+having count(distinct category) &gt; 1;"><div class="ih"><h3>4.5.7 ตรวจ FD ด้วย GROUP BY</h3><span class="meta">สไลด์ 277</span></div><div class="cols c1"><div class="code"><div class="bar"><span>fd_check.sql</span><button data-i="109">คัดลอก</button></div><pre id="c109"><span class="c">-- ProductName -&gt; Category จริงไหม: ถ้าจริงต้องไม่มีแถวออกมา</span>
+<span class="k">SELECT</span> ProductName, <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Category) <span class="k">AS</span> Categories
+<span class="k">FROM</span> dbo.vw_ContractDetail
+<span class="k">GROUP</span> <span class="k">BY</span> ProductName
+<span class="k">HAVING</span> <span class="k">COUNT</span>(<span class="k">DISTINCT</span> Category) &gt; <span class="n">1</span>;</pre><textarea hidden id="r109">-- ProductName -&gt; Category จริงไหม: ถ้าจริงต้องไม่มีแถวออกมา
+SELECT ProductName, COUNT(DISTINCT Category) AS Categories
+FROM dbo.vw_ContractDetail
+GROUP BY ProductName
+HAVING COUNT(DISTINCT Category) &gt; 1;</textarea></div></div></div><div class="item" data-q="4.5.12 fd ในข้อมูล vs กฎธุรกิจ staff_branch.sql select count(*) as mismatch
+from dbo.contract as ct
+join dbo.staff as s on s.staffid = ct.staffid
+where s.branchid &lt;&gt; ct.branchid;"><div class="ih"><h3>4.5.12 FD ในข้อมูล vs กฎธุรกิจ</h3><span class="meta">สไลด์ 284</span></div><div class="cols c1"><div class="code"><div class="bar"><span>staff_branch.sql</span><button data-i="110">คัดลอก</button></div><pre id="c110"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> Mismatch
+<span class="k">FROM</span> dbo.Contract <span class="k">AS</span> ct
+<span class="k">JOIN</span> dbo.Staff <span class="k">AS</span> s <span class="k">ON</span> s.StaffID = ct.StaffID
+<span class="k">WHERE</span> s.BranchID &lt;&gt; ct.BranchID;</pre><textarea hidden id="r110">SELECT COUNT(*) AS Mismatch
+FROM dbo.Contract AS ct
+JOIN dbo.Staff AS s ON s.StaffID = ct.StaffID
+WHERE s.BranchID &lt;&gt; ct.BranchID;</textarea></div></div></div></section><section id="s11"><h2>ภาคผนวก · แบบฝึกหัดทำต่อหลังเรียน</h2><div class="item" data-q="เฉลย: โจทย์ 8-9 lab-8-9.sql -- โจทย์ 8
+select contractno, branchid,
+       contractdate, financeamount
+from dbo.contract
+where status = n&#x27;default&#x27;
+  and contractdate &gt;= &#x27;2025-01-01&#x27;
+  and contractdate &lt;  &#x27;2025-04-01&#x27;
+  and branchid in (1, 2)
+order by contractdate, contractno; -- โจทย์ 9
+select customercode as [รหัสลูกค้า],
+  fullname as [ชื่อลูกค้า],
+  coalesce(phone, email,
+    n&#x27;ไม่มีข้อมูลติดต่อ&#x27;) as [ช่องทางติดต่อ],
+  registereddate as [วันที่สมัคร]
+from dbo.customer
+where branchid = 20
+  and registereddate &gt;= &#x27;2026-11-01&#x27;
+  and registereddate &lt;  &#x27;2026-12-01&#x27;
+order by registereddate, customercode;"><div class="ih"><h3>เฉลย: โจทย์ 8-9</h3><span class="meta">สไลด์ 296</span></div><div class="cols c2"><div class="code"><div class="bar"><span>lab-8-9.sql (1)</span><button data-i="111">คัดลอก</button></div><pre id="c111"><span class="c">-- โจทย์ 8</span>
+<span class="k">SELECT</span> ContractNo, BranchID,
+       ContractDate, FinanceAmount
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status = <span class="s">N'Default'</span>
+  <span class="k">AND</span> ContractDate &gt;= <span class="s">'2025-01-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2025-04-01'</span>
+  <span class="k">AND</span> BranchID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate, ContractNo;</pre><textarea hidden id="r111">-- โจทย์ 8
+SELECT ContractNo, BranchID,
+       ContractDate, FinanceAmount
+FROM dbo.Contract
+WHERE Status = N&#x27;Default&#x27;
+  AND ContractDate &gt;= &#x27;2025-01-01&#x27;
+  AND ContractDate &lt;  &#x27;2025-04-01&#x27;
+  AND BranchID IN (1, 2)
+ORDER BY ContractDate, ContractNo;</textarea></div><div class="code"><div class="bar"><span>lab-8-9.sql (2)</span><button data-i="112">คัดลอก</button></div><pre id="c112"><span class="c">-- โจทย์ 9</span>
+<span class="k">SELECT</span> CustomerCode <span class="k">AS</span> [รหัสลูกค้า],
+  FullName <span class="k">AS</span> [ชื่อลูกค้า],
+  <span class="k">COALESCE</span>(Phone, Email,
+    <span class="s">N'ไม่มีข้อมูลติดต่อ'</span>) <span class="k">AS</span> [ช่องทางติดต่อ],
+  RegisteredDate <span class="k">AS</span> [วันที่สมัคร]
+<span class="k">FROM</span> dbo.Customer
+<span class="k">WHERE</span> BranchID = <span class="n">20</span>
+  <span class="k">AND</span> RegisteredDate &gt;= <span class="s">'2026-11-01'</span>
+  <span class="k">AND</span> RegisteredDate &lt;  <span class="s">'2026-12-01'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> RegisteredDate, CustomerCode;</pre><textarea hidden id="r112">-- โจทย์ 9
+SELECT CustomerCode AS [รหัสลูกค้า],
+  FullName AS [ชื่อลูกค้า],
+  COALESCE(Phone, Email,
+    N&#x27;ไม่มีข้อมูลติดต่อ&#x27;) AS [ช่องทางติดต่อ],
+  RegisteredDate AS [วันที่สมัคร]
+FROM dbo.Customer
+WHERE BranchID = 20
+  AND RegisteredDate &gt;= &#x27;2026-11-01&#x27;
+  AND RegisteredDate &lt;  &#x27;2026-12-01&#x27;
+ORDER BY RegisteredDate, CustomerCode;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 10 (1/2) lab-10-step1.sql select productid, productname
+from dbo.product
+where brand = n&#x27;honda&#x27;
+  and category = n&#x27;รถจักรยานยนต์&#x27;;"><div class="ih"><h3>เฉลย: โจทย์ 10 (1/2)</h3><span class="meta">สไลด์ 298</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab-10-step1.sql</span><button data-i="113">คัดลอก</button></div><pre id="c113"><span class="k">SELECT</span> ProductID, ProductName
+<span class="k">FROM</span> dbo.Product
+<span class="k">WHERE</span> Brand = <span class="s">N'Honda'</span>
+  <span class="k">AND</span> Category = <span class="s">N'รถจักรยานยนต์'</span>;</pre><textarea hidden id="r113">SELECT ProductID, ProductName
+FROM dbo.Product
+WHERE Brand = N&#x27;Honda&#x27;
+  AND Category = N&#x27;รถจักรยานยนต์&#x27;;</textarea></div></div></div><div class="item" data-q="เฉลย: โจทย์ 10 (2/2) lab-10-step2.sql select contractno as [เลขที่สัญญา],
+  contractdate as [วันที่ทำสัญญา],
+  productid,
+  financeamount as [ยอดจัด],
+  termmonths as [จำนวนงวด],
+  status as [สถานะ]
+from dbo.contract
+where productid in (1, 2, 3, 6, 8, 10)
+  and status in (n&#x27;active&#x27;, n&#x27;default&#x27;)
+  and branchid = 7
+  and contractdate &gt;= &#x27;2025-07-01&#x27;
+  and contractdate &lt;  &#x27;2026-01-01&#x27;
+  and financeamount &gt;= 100000
+order by contractdate, contractno;"><div class="ih"><h3>เฉลย: โจทย์ 10 (2/2)</h3><span class="meta">สไลด์ 300</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab-10-step2.sql</span><button data-i="114">คัดลอก</button></div><pre id="c114"><span class="k">SELECT</span> ContractNo <span class="k">AS</span> [เลขที่สัญญา],
+  ContractDate <span class="k">AS</span> [วันที่ทำสัญญา],
+  ProductID,
+  FinanceAmount <span class="k">AS</span> [ยอดจัด],
+  TermMonths <span class="k">AS</span> [จำนวนงวด],
+  Status <span class="k">AS</span> [สถานะ]
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> ProductID <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">6</span>, <span class="n">8</span>, <span class="n">10</span>)
+  <span class="k">AND</span> Status <span class="k">IN</span> (<span class="s">N'Active'</span>, <span class="s">N'Default'</span>)
+  <span class="k">AND</span> BranchID = <span class="n">7</span>
+  <span class="k">AND</span> ContractDate &gt;= <span class="s">'2025-07-01'</span>
+  <span class="k">AND</span> ContractDate &lt;  <span class="s">'2026-01-01'</span>
+  <span class="k">AND</span> FinanceAmount &gt;= <span class="n">100000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> ContractDate, ContractNo;</pre><textarea hidden id="r114">SELECT ContractNo AS [เลขที่สัญญา],
+  ContractDate AS [วันที่ทำสัญญา],
+  ProductID,
+  FinanceAmount AS [ยอดจัด],
+  TermMonths AS [จำนวนงวด],
+  Status AS [สถานะ]
+FROM dbo.Contract
+WHERE ProductID IN (1, 2, 3, 6, 8, 10)
+  AND Status IN (N&#x27;Active&#x27;, N&#x27;Default&#x27;)
+  AND BranchID = 7
+  AND ContractDate &gt;= &#x27;2025-07-01&#x27;
+  AND ContractDate &lt;  &#x27;2026-01-01&#x27;
+  AND FinanceAmount &gt;= 100000
+ORDER BY ContractDate, ContractNo;</textarea></div></div></div><div class="item" data-q="เฉลย: สาขาที่มีอัตรา default เกิน 3.6% lab5.sql select branchid,
+       count(*) as contracts,
+       sum(case when status = n&#x27;default&#x27; then 1 else 0 end) as defaultcontracts,
+       cast(100.0 * sum(case when status = n&#x27;default&#x27; then 1 else 0 end)
+            / count(*) as decimal(5,2)) as defaultratepct
+from dbo.contract
+where status &lt;&gt; n&#x27;cancelled&#x27;
+group by branchid
+having 100.0 * sum(case when status = n&#x27;default&#x27; then 1 else 0 end)
+       / count(*) &gt; 3.6
+order by defaultratepct desc;"><div class="ih"><h3>เฉลย: สาขาที่มีอัตรา Default เกิน 3.6%</h3><span class="meta">สไลด์ 303</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab5.sql</span><button data-i="115">คัดลอก</button></div><pre id="c115"><span class="k">SELECT</span> BranchID,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> Contracts,
+       <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> Status = <span class="s">N'Default'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> DefaultContracts,
+       <span class="k">CAST</span>(<span class="n">100.0</span> * <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> Status = <span class="s">N'Default'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>)
+            / <span class="k">COUNT</span>(*) <span class="k">AS</span> decimal(<span class="n">5</span>,<span class="n">2</span>)) <span class="k">AS</span> DefaultRatePct
+<span class="k">FROM</span> dbo.Contract
+<span class="k">WHERE</span> Status &lt;&gt; <span class="s">N'Cancelled'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> BranchID
+<span class="k">HAVING</span> <span class="n">100.0</span> * <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> Status = <span class="s">N'Default'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>)
+       / <span class="k">COUNT</span>(*) &gt; <span class="n">3.6</span>
+<span class="k">ORDER</span> <span class="k">BY</span> DefaultRatePct <span class="k">DESC</span>;</pre><textarea hidden id="r115">SELECT BranchID,
+       COUNT(*) AS Contracts,
+       SUM(CASE WHEN Status = N&#x27;Default&#x27; THEN 1 ELSE 0 END) AS DefaultContracts,
+       CAST(100.0 * SUM(CASE WHEN Status = N&#x27;Default&#x27; THEN 1 ELSE 0 END)
+            / COUNT(*) AS decimal(5,2)) AS DefaultRatePct
+FROM dbo.Contract
+WHERE Status &lt;&gt; N&#x27;Cancelled&#x27;
+GROUP BY BranchID
+HAVING 100.0 * SUM(CASE WHEN Status = N&#x27;Default&#x27; THEN 1 ELSE 0 END)
+       / COUNT(*) &gt; 3.6
+ORDER BY DefaultRatePct DESC;</textarea></div></div></div><div class="item" data-q="เฉลย: พนักงานทุกคนกับสัญญาที่ถูกยกเลิก lab6.sql select s.staffid, s.staffname, count(ct.contractid) as cancelledcontracts
+from dbo.staff as s
+left join dbo.contract as ct
+       on ct.staffid = s.staffid
+      and ct.status = n&#x27;cancelled&#x27;
+      and ct.contractdate &gt;= &#x27;2026-07-01&#x27;
+group by s.staffid, s.staffname
+order by cancelledcontracts, s.staffid;"><div class="ih"><h3>เฉลย: พนักงานทุกคนกับสัญญาที่ถูกยกเลิก</h3><span class="meta">สไลด์ 306</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab6.sql</span><button data-i="116">คัดลอก</button></div><pre id="c116"><span class="k">SELECT</span> s.StaffID, s.StaffName, <span class="k">COUNT</span>(ct.ContractID) <span class="k">AS</span> CancelledContracts
+<span class="k">FROM</span> dbo.Staff <span class="k">AS</span> s
+<span class="k">LEFT</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct
+       <span class="k">ON</span> ct.StaffID = s.StaffID
+      <span class="k">AND</span> ct.Status = <span class="s">N'Cancelled'</span>
+      <span class="k">AND</span> ct.ContractDate &gt;= <span class="s">'2026-07-01'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> s.StaffID, s.StaffName
+<span class="k">ORDER</span> <span class="k">BY</span> CancelledContracts, s.StaffID;</pre><textarea hidden id="r116">SELECT s.StaffID, s.StaffName, COUNT(ct.ContractID) AS CancelledContracts
+FROM dbo.Staff AS s
+LEFT JOIN dbo.Contract AS ct
+       ON ct.StaffID = s.StaffID
+      AND ct.Status = N&#x27;Cancelled&#x27;
+      AND ct.ContractDate &gt;= &#x27;2026-07-01&#x27;
+GROUP BY s.StaffID, s.StaffName
+ORDER BY CancelledContracts, s.StaffID;</textarea></div></div></div><div class="item" data-q="เฉลย: รวมรายการเงินเข้าสาขา bkk01 (1/2) lab8.sql select x.moneytype, count(*) as items, sum(x.amount) as amount
+from (
+    select n&#x27;ค่างวด&#x27; as moneytype, p.amountpaid as amount
+    from dbo.payment as p
+    inner join dbo.contract as ct on ct.contractid = p.contractid
+    inner join dbo.branch   as b  on b.branchid    = ct.branchid
+    where b.branchcode = &#x27;bkk01&#x27;
+      and p.paiddate &gt;= &#x27;2026-11-01&#x27; and p.paiddate &lt; &#x27;2026-12-01&#x27;
+    union all
+    select n&#x27;ค่าปรับ&#x27;, p.latefee
+    from dbo.payment as p
+    inner join dbo.contract as ct on ct.contractid = p.contractid
+    inner join dbo.branch   as b  on b.branchid    = ct.branchid
+    where b.branchcode = &#x27;bkk01&#x27;
+      and p.paiddate &gt;= &#x27;2026-11-01&#x27; and p.paiddate &lt; &#x27;2026-12-01&#x27;
+      and p.latefee &gt; 0
+) as x
+group by x.moneytype order by x.moneytype;"><div class="ih"><h3>เฉลย: รวมรายการเงินเข้าสาขา BKK01 (1/2)</h3><span class="meta">สไลด์ 309</span></div><div class="cols c1"><div class="code"><div class="bar"><span>lab8.sql</span><button data-i="117">คัดลอก</button></div><pre id="c117"><span class="k">SELECT</span> x.MoneyType, <span class="k">COUNT</span>(*) <span class="k">AS</span> Items, <span class="k">SUM</span>(x.Amount) <span class="k">AS</span> Amount
+<span class="k">FROM</span> (
+    <span class="k">SELECT</span> <span class="s">N'ค่างวด'</span> <span class="k">AS</span> MoneyType, p.AmountPaid <span class="k">AS</span> Amount
+    <span class="k">FROM</span> dbo.Payment <span class="k">AS</span> p
+    <span class="k">INNER</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.ContractID = p.ContractID
+    <span class="k">INNER</span> <span class="k">JOIN</span> dbo.Branch   <span class="k">AS</span> b  <span class="k">ON</span> b.BranchID    = ct.BranchID
+    <span class="k">WHERE</span> b.BranchCode = <span class="s">'BKK01'</span>
+      <span class="k">AND</span> p.PaidDate &gt;= <span class="s">'2026-11-01'</span> <span class="k">AND</span> p.PaidDate &lt; <span class="s">'2026-12-01'</span>
+    <span class="k">UNION</span> <span class="k">ALL</span>
+    <span class="k">SELECT</span> <span class="s">N'ค่าปรับ'</span>, p.LateFee
+    <span class="k">FROM</span> dbo.Payment <span class="k">AS</span> p
+    <span class="k">INNER</span> <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> ct <span class="k">ON</span> ct.ContractID = p.ContractID
+    <span class="k">INNER</span> <span class="k">JOIN</span> dbo.Branch   <span class="k">AS</span> b  <span class="k">ON</span> b.BranchID    = ct.BranchID
+    <span class="k">WHERE</span> b.BranchCode = <span class="s">'BKK01'</span>
+      <span class="k">AND</span> p.PaidDate &gt;= <span class="s">'2026-11-01'</span> <span class="k">AND</span> p.PaidDate &lt; <span class="s">'2026-12-01'</span>
+      <span class="k">AND</span> p.LateFee &gt; <span class="n">0</span>
+) <span class="k">AS</span> x
+<span class="k">GROUP</span> <span class="k">BY</span> x.MoneyType <span class="k">ORDER</span> <span class="k">BY</span> x.MoneyType;</pre><textarea hidden id="r117">SELECT x.MoneyType, COUNT(*) AS Items, SUM(x.Amount) AS Amount
+FROM (
+    SELECT N&#x27;ค่างวด&#x27; AS MoneyType, p.AmountPaid AS Amount
+    FROM dbo.Payment AS p
+    INNER JOIN dbo.Contract AS ct ON ct.ContractID = p.ContractID
+    INNER JOIN dbo.Branch   AS b  ON b.BranchID    = ct.BranchID
+    WHERE b.BranchCode = &#x27;BKK01&#x27;
+      AND p.PaidDate &gt;= &#x27;2026-11-01&#x27; AND p.PaidDate &lt; &#x27;2026-12-01&#x27;
+    UNION ALL
+    SELECT N&#x27;ค่าปรับ&#x27;, p.LateFee
+    FROM dbo.Payment AS p
+    INNER JOIN dbo.Contract AS ct ON ct.ContractID = p.ContractID
+    INNER JOIN dbo.Branch   AS b  ON b.BranchID    = ct.BranchID
+    WHERE b.BranchCode = &#x27;BKK01&#x27;
+      AND p.PaidDate &gt;= &#x27;2026-11-01&#x27; AND p.PaidDate &lt; &#x27;2026-12-01&#x27;
+      AND p.LateFee &gt; 0
+) AS x
+GROUP BY x.MoneyType ORDER BY x.MoneyType;</textarea></div></div></div><div class="item" data-q="เฉลย: challenge dataset (1/3) m4_challenge.sql with params as (
+    select cast(&#x27;2026-01-01&#x27; as date) as fromdate,  -- เดือนแรกของรายงาน
+           cast(&#x27;2026-12-01&#x27; as date) as asofdate   -- วันตัดข้อมูล
+),
+paymentbase as (  -- 1 แถว = 1 งวด
+    select c.branchid,
+           datefromparts(year(p.duedate), month(p.duedate), 1) as duemonth,
+           p.amountdue,
+           case when p.paiddate &lt; pr.asofdate
+                then p.amountpaid else 0 end as amountcollected,
+           case when p.paiddate &lt; pr.asofdate and p.paiddate &lt;= p.duedate
+                then 1 else 0 end as isontime,
+           case when p.paiddate &lt; pr.asofdate and p.paiddate &gt;  p.duedate
+                then 1 else 0 end as islate,
+           case when p.paiddate is null or p.paiddate &gt;= pr.asofdate
+                then 1 else 0 end as isunpaid"><div class="ih"><h3>เฉลย: Challenge Dataset (1/3)</h3><span class="meta">สไลด์ 314</span></div><div class="cols c1"><div class="code"><div class="bar"><span>M4_Challenge.sql</span><button data-i="118">คัดลอก</button></div><pre id="c118"><span class="k">WITH</span> Params <span class="k">AS</span> (
+    <span class="k">SELECT</span> <span class="k">CAST</span>(<span class="s">'2026-01-01'</span> <span class="k">AS</span> date) <span class="k">AS</span> FromDate,  <span class="c">-- เดือนแรกของรายงาน</span>
+           <span class="k">CAST</span>(<span class="s">'2026-12-01'</span> <span class="k">AS</span> date) <span class="k">AS</span> AsOfDate   <span class="c">-- วันตัดข้อมูล</span>
+),
+PaymentBase <span class="k">AS</span> (  <span class="c">-- 1 แถว = 1 งวด</span>
+    <span class="k">SELECT</span> c.BranchID,
+           <span class="k">DATEFROMPARTS</span>(<span class="k">YEAR</span>(p.DueDate), <span class="k">MONTH</span>(p.DueDate), <span class="n">1</span>) <span class="k">AS</span> DueMonth,
+           p.AmountDue,
+           <span class="k">CASE</span> <span class="k">WHEN</span> p.PaidDate &lt; pr.AsOfDate
+                <span class="k">THEN</span> p.AmountPaid <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span> <span class="k">AS</span> AmountCollected,
+           <span class="k">CASE</span> <span class="k">WHEN</span> p.PaidDate &lt; pr.AsOfDate <span class="k">AND</span> p.PaidDate &lt;= p.DueDate
+                <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span> <span class="k">AS</span> IsOnTime,
+           <span class="k">CASE</span> <span class="k">WHEN</span> p.PaidDate &lt; pr.AsOfDate <span class="k">AND</span> p.PaidDate &gt;  p.DueDate
+                <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span> <span class="k">AS</span> IsLate,
+           <span class="k">CASE</span> <span class="k">WHEN</span> p.PaidDate <span class="k">IS</span> <span class="k">NULL</span> <span class="k">OR</span> p.PaidDate &gt;= pr.AsOfDate
+                <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span> <span class="k">AS</span> IsUnpaid</pre><textarea hidden id="r118">WITH Params AS (
+    SELECT CAST(&#x27;2026-01-01&#x27; AS date) AS FromDate,  -- เดือนแรกของรายงาน
+           CAST(&#x27;2026-12-01&#x27; AS date) AS AsOfDate   -- วันตัดข้อมูล
+),
+PaymentBase AS (  -- 1 แถว = 1 งวด
+    SELECT c.BranchID,
+           DATEFROMPARTS(YEAR(p.DueDate), MONTH(p.DueDate), 1) AS DueMonth,
+           p.AmountDue,
+           CASE WHEN p.PaidDate &lt; pr.AsOfDate
+                THEN p.AmountPaid ELSE 0 END AS AmountCollected,
+           CASE WHEN p.PaidDate &lt; pr.AsOfDate AND p.PaidDate &lt;= p.DueDate
+                THEN 1 ELSE 0 END AS IsOnTime,
+           CASE WHEN p.PaidDate &lt; pr.AsOfDate AND p.PaidDate &gt;  p.DueDate
+                THEN 1 ELSE 0 END AS IsLate,
+           CASE WHEN p.PaidDate IS NULL OR p.PaidDate &gt;= pr.AsOfDate
+                THEN 1 ELSE 0 END AS IsUnpaid</textarea></div></div></div><div class="item" data-q="เฉลย: challenge dataset (2/3) m4_challenge.sql     from dbo.payment  as p
+    join dbo.contract as c on c.contractid = p.contractid
+    cross join params as pr
+    where p.duedate &gt;= pr.fromdate
+      and p.duedate &lt;  pr.asofdate
+),
+branchmonth as (  -- 1 แถว = 1 สาขา x 1 เดือน
+    select branchid, duemonth,
+           count(*)             as installmentsdue,
+           sum(amountdue)       as amountdue,
+           sum(amountcollected) as amountcollected,
+           sum(isontime)        as paidontime,
+           sum(islate)          as paidlate,
+           sum(isunpaid)        as unpaid
+    from paymentbase
+    group by branchid, duemonth
+)"><div class="ih"><h3>เฉลย: Challenge Dataset (2/3)</h3><span class="meta">สไลด์ 315</span></div><div class="cols c1"><div class="code"><div class="bar"><span>M4_Challenge.sql</span><button data-i="119">คัดลอก</button></div><pre id="c119">    <span class="k">FROM</span> dbo.Payment  <span class="k">AS</span> p
+    <span class="k">JOIN</span> dbo.Contract <span class="k">AS</span> c <span class="k">ON</span> c.ContractID = p.ContractID
+    <span class="k">CROSS</span> <span class="k">JOIN</span> Params <span class="k">AS</span> pr
+    <span class="k">WHERE</span> p.DueDate &gt;= pr.FromDate
+      <span class="k">AND</span> p.DueDate &lt;  pr.AsOfDate
+),
+BranchMonth <span class="k">AS</span> (  <span class="c">-- 1 แถว = 1 สาขา x 1 เดือน</span>
+    <span class="k">SELECT</span> BranchID, DueMonth,
+           <span class="k">COUNT</span>(*)             <span class="k">AS</span> InstallmentsDue,
+           <span class="k">SUM</span>(AmountDue)       <span class="k">AS</span> AmountDue,
+           <span class="k">SUM</span>(AmountCollected) <span class="k">AS</span> AmountCollected,
+           <span class="k">SUM</span>(IsOnTime)        <span class="k">AS</span> PaidOnTime,
+           <span class="k">SUM</span>(IsLate)          <span class="k">AS</span> PaidLate,
+           <span class="k">SUM</span>(IsUnpaid)        <span class="k">AS</span> Unpaid
+    <span class="k">FROM</span> PaymentBase
+    <span class="k">GROUP</span> <span class="k">BY</span> BranchID, DueMonth
+)</pre><textarea hidden id="r119">    FROM dbo.Payment  AS p
+    JOIN dbo.Contract AS c ON c.ContractID = p.ContractID
+    CROSS JOIN Params AS pr
+    WHERE p.DueDate &gt;= pr.FromDate
+      AND p.DueDate &lt;  pr.AsOfDate
+),
+BranchMonth AS (  -- 1 แถว = 1 สาขา x 1 เดือน
+    SELECT BranchID, DueMonth,
+           COUNT(*)             AS InstallmentsDue,
+           SUM(AmountDue)       AS AmountDue,
+           SUM(AmountCollected) AS AmountCollected,
+           SUM(IsOnTime)        AS PaidOnTime,
+           SUM(IsLate)          AS PaidLate,
+           SUM(IsUnpaid)        AS Unpaid
+    FROM PaymentBase
+    GROUP BY BranchID, DueMonth
+)</textarea></div></div></div><div class="item" data-q="เฉลย: challenge dataset (3/3) m4_challenge.sql select bm.duemonth, b.branchcode, b.branchname, b.region,
+       bm.installmentsdue, bm.amountdue, bm.amountcollected,
+       bm.amountdue - bm.amountcollected as amountoutstanding,
+       cast(100.0 * bm.amountcollected / bm.amountdue
+            as decimal(5,2)) as collectionratepct,
+       bm.paidontime, bm.paidlate, bm.unpaid
+from branchmonth as bm
+join dbo.branch  as b on b.branchid = bm.branchid
+order by bm.duemonth, b.branchcode;"><div class="ih"><h3>เฉลย: Challenge Dataset (3/3)</h3><span class="meta">สไลด์ 316</span></div><div class="cols c1"><div class="code"><div class="bar"><span>M4_Challenge.sql</span><button data-i="120">คัดลอก</button></div><pre id="c120"><span class="k">SELECT</span> bm.DueMonth, b.BranchCode, b.BranchName, b.Region,
+       bm.InstallmentsDue, bm.AmountDue, bm.AmountCollected,
+       bm.AmountDue - bm.AmountCollected <span class="k">AS</span> AmountOutstanding,
+       <span class="k">CAST</span>(<span class="n">100.0</span> * bm.AmountCollected / bm.AmountDue
+            <span class="k">AS</span> decimal(<span class="n">5</span>,<span class="n">2</span>)) <span class="k">AS</span> CollectionRatePct,
+       bm.PaidOnTime, bm.PaidLate, bm.Unpaid
+<span class="k">FROM</span> BranchMonth <span class="k">AS</span> bm
+<span class="k">JOIN</span> dbo.Branch  <span class="k">AS</span> b <span class="k">ON</span> b.BranchID = bm.BranchID
+<span class="k">ORDER</span> <span class="k">BY</span> bm.DueMonth, b.BranchCode;</pre><textarea hidden id="r120">SELECT bm.DueMonth, b.BranchCode, b.BranchName, b.Region,
+       bm.InstallmentsDue, bm.AmountDue, bm.AmountCollected,
+       bm.AmountDue - bm.AmountCollected AS AmountOutstanding,
+       CAST(100.0 * bm.AmountCollected / bm.AmountDue
+            AS decimal(5,2)) AS CollectionRatePct,
+       bm.PaidOnTime, bm.PaidLate, bm.Unpaid
+FROM BranchMonth AS bm
+JOIN dbo.Branch  AS b ON b.BranchID = bm.BranchID
+ORDER BY bm.DueMonth, b.BranchCode;</textarea></div></div></div><div class="item" data-q="ขั้นที่ 3 · reconciliation ให้ sql ตัดสินผ่าน/ไม่ผ่าน reconcile.sql with datasettotal as (
+    select sum(installmentsdue) as cnt, sum(amountdue) as due,
+           sum(amountcollected) as collected
+    from m4.vw_monthlycollection
+),
+sourcetotal as (
+    select count(*) as cnt, sum(amountdue) as due,
+           sum(case when paiddate &lt; &#x27;2026-12-01&#x27;
+                    then amountpaid else 0 end) as collected
+    from dbo.payment
+    where duedate &gt;= &#x27;2026-01-01&#x27; and duedate &lt; &#x27;2026-12-01&#x27;
+)
+select d.cnt - s.cnt as diffcount, d.due - s.due as diffdue,
+       case when d.cnt = s.cnt and d.due = s.due
+             and d.collected = s.collected
+            then n&#x27;ผ่าน&#x27; else n&#x27;ไม่ผ่าน ตรวจใหม่&#x27; end as result
+from datasettotal as d cross join sourcetotal as s;"><div class="ih"><h3>ขั้นที่ 3 · Reconciliation ให้ SQL ตัดสินผ่าน/ไม่ผ่าน</h3><span class="meta">สไลด์ 319</span></div><div class="cols c1"><div class="code"><div class="bar"><span>reconcile.sql</span><button data-i="121">คัดลอก</button></div><pre id="c121"><span class="k">WITH</span> DatasetTotal <span class="k">AS</span> (
+    <span class="k">SELECT</span> <span class="k">SUM</span>(InstallmentsDue) <span class="k">AS</span> Cnt, <span class="k">SUM</span>(AmountDue) <span class="k">AS</span> Due,
+           <span class="k">SUM</span>(AmountCollected) <span class="k">AS</span> Collected
+    <span class="k">FROM</span> m4.vw_MonthlyCollection
+),
+SourceTotal <span class="k">AS</span> (
+    <span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> Cnt, <span class="k">SUM</span>(AmountDue) <span class="k">AS</span> Due,
+           <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> PaidDate &lt; <span class="s">'2026-12-01'</span>
+                    <span class="k">THEN</span> AmountPaid <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> Collected
+    <span class="k">FROM</span> dbo.Payment
+    <span class="k">WHERE</span> DueDate &gt;= <span class="s">'2026-01-01'</span> <span class="k">AND</span> DueDate &lt; <span class="s">'2026-12-01'</span>
+)
+<span class="k">SELECT</span> d.Cnt - s.Cnt <span class="k">AS</span> DiffCount, d.Due - s.Due <span class="k">AS</span> DiffDue,
+       <span class="k">CASE</span> <span class="k">WHEN</span> d.Cnt = s.Cnt <span class="k">AND</span> d.Due = s.Due
+             <span class="k">AND</span> d.Collected = s.Collected
+            <span class="k">THEN</span> <span class="s">N'ผ่าน'</span> <span class="k">ELSE</span> <span class="s">N'ไม่ผ่าน ตรวจใหม่'</span> <span class="k">END</span> <span class="k">AS</span> Result
+<span class="k">FROM</span> DatasetTotal <span class="k">AS</span> d <span class="k">CROSS</span> <span class="k">JOIN</span> SourceTotal <span class="k">AS</span> s;</pre><textarea hidden id="r121">WITH DatasetTotal AS (
+    SELECT SUM(InstallmentsDue) AS Cnt, SUM(AmountDue) AS Due,
+           SUM(AmountCollected) AS Collected
+    FROM m4.vw_MonthlyCollection
+),
+SourceTotal AS (
+    SELECT COUNT(*) AS Cnt, SUM(AmountDue) AS Due,
+           SUM(CASE WHEN PaidDate &lt; &#x27;2026-12-01&#x27;
+                    THEN AmountPaid ELSE 0 END) AS Collected
+    FROM dbo.Payment
+    WHERE DueDate &gt;= &#x27;2026-01-01&#x27; AND DueDate &lt; &#x27;2026-12-01&#x27;
+)
+SELECT d.Cnt - s.Cnt AS DiffCount, d.Due - s.Due AS DiffDue,
+       CASE WHEN d.Cnt = s.Cnt AND d.Due = s.Due
+             AND d.Collected = s.Collected
+            THEN N&#x27;ผ่าน&#x27; ELSE N&#x27;ไม่ผ่าน ตรวจใหม่&#x27; END AS Result
+FROM DatasetTotal AS d CROSS JOIN SourceTotal AS s;</textarea></div></div></div><div class="item" data-q="ขั้นที่ 5 · export และ cleanup cleanup.sql drop view if exists m4.vw_monthlycollection;
+if schema_id(&#x27;m4&#x27;) is not null
+    exec(&#x27;drop schema m4&#x27;);
+-- ตรวจว่าไม่มี object ค้าง (ต้องได้ 0 แถว)
+select s.name as schemaname, o.name as objectname, o.type_desc
+from sys.objects as o
+join sys.schemas as s on s.schema_id = o.schema_id
+where s.name = &#x27;m4&#x27;;"><div class="ih"><h3>ขั้นที่ 5 · Export และ Cleanup</h3><span class="meta">สไลด์ 323</span></div><div class="cols c1"><div class="code"><div class="bar"><span>cleanup.sql</span><button data-i="122">คัดลอก</button></div><pre id="c122"><span class="k">DROP</span> <span class="k">VIEW</span> <span class="k">IF</span> <span class="k">EXISTS</span> m4.vw_MonthlyCollection;
+<span class="k">IF</span> SCHEMA_ID(<span class="s">'m4'</span>) <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+    <span class="k">EXEC</span>(<span class="s">'DROP SCHEMA m4'</span>);
+<span class="c">-- ตรวจว่าไม่มี object ค้าง (ต้องได้ 0 แถว)</span>
+<span class="k">SELECT</span> s.name <span class="k">AS</span> SchemaName, o.name <span class="k">AS</span> ObjectName, o.type_desc
+<span class="k">FROM</span> sys.objects <span class="k">AS</span> o
+<span class="k">JOIN</span> sys.schemas <span class="k">AS</span> s <span class="k">ON</span> s.schema_id = o.schema_id
+<span class="k">WHERE</span> s.name = <span class="s">'m4'</span>;</pre><textarea hidden id="r122">DROP VIEW IF EXISTS m4.vw_MonthlyCollection;
+IF SCHEMA_ID(&#x27;m4&#x27;) IS NOT NULL
+    EXEC(&#x27;DROP SCHEMA m4&#x27;);
+-- ตรวจว่าไม่มี object ค้าง (ต้องได้ 0 แถว)
+SELECT s.name AS SchemaName, o.name AS ObjectName, o.type_desc
+FROM sys.objects AS o
+JOIN sys.schemas AS s ON s.schema_id = o.schema_id
+WHERE s.name = &#x27;m4&#x27;;</textarea></div></div></div></section><p class="empty hide" id="empty">ไม่พบคำสั่งที่ค้นหา</p></main></div>
+<script>
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=async()=>{const t=document.getElementById('r'+b.dataset.i).value;
+try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+b.textContent='คัดลอกแล้ว ✓';b.classList.add('ok');setTimeout(()=>{b.textContent='คัดลอก';b.classList.remove('ok')},1500)});
+document.getElementById('q').oninput=e=>{const q=e.target.value.trim().toLowerCase();let any=0;
+document.querySelectorAll('.item').forEach(i=>{const m=!q||i.dataset.q.includes(q);i.classList.toggle('hide',!m);any+=m});
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',!s.querySelector('.item:not(.hide)')));
+document.getElementById('empty').classList.toggle('hide',!!any)};
+</script></body></html>
